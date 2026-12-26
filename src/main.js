@@ -17,6 +17,7 @@ import { getSettings, setSetting, resetSettings, onSettingsChange } from './ui/S
 import { initKeybindSettings } from './ui/KeybindSettings.js'
 import { LEVEL_COPY, DEFAULT_LEVEL_ID } from './ui/levelCatalog.js'
 import { initLevelSelect } from './ui/LevelSelect.js'
+import { installDiagnostics, noteError, beat, DIAG_MODE, SAFE_MODE, NOWATER_MODE } from './ui/Diagnostics.js'
 import { formatKey } from './ui/Keybinds.js'
 import menuSongUrl from './audio/menu.mp3'
 import level5SongUrl from './audio/level_5_hotel_song.mp3'
@@ -245,6 +246,19 @@ function activateLevel(name) {
     if (o.isMesh && o.material && o.material.isMeshPhysicalMaterial) o.material.envMapIntensity = 0.5
   })
   applyLevelMood(name)
+  // ?nowater — bisect tool for a freeze that only happens on a real GPU: keep
+  // every object and every metre of the level, replace ONLY the one custom
+  // shader in it (the sea) with three's own water-ish standard material.
+  if (NOWATER_MODE && name === 'level7') {
+    world.group.traverse((o) => {
+      if (o.name === 'l7-sea' && o.material && o.material.isShaderMaterial) {
+        o.material = new THREE.MeshStandardMaterial({
+          color: 0x0d2a28, roughness: 0.22, metalness: 0.15,
+          transparent: true, opacity: 0.92, side: THREE.DoubleSide
+        })
+      }
+    })
+  }
   const sp = level.spawnWorld
   spawnPos.set(sp.x, sp.y || 0, sp.z)
   controller.pos.copy(spawnPos)
@@ -421,6 +435,17 @@ function applyRenderSettings() {
   if (bokeh) bokeh.enabled = s.quality !== 'low'
   bloom.strength = s.quality === 'low' ? 0.28 : 0.36
   onResize()
+  // ?safe — the "is it the post-processing stack or the shadows?" build. Same
+  // game, one forward pass: no bloom, no depth of field, no shadow maps, and
+  // one device pixel per pixel. Used to bisect a freeze that only shows up on
+  // a real GPU (see src/ui/Diagnostics.js).
+  if (SAFE_MODE) {
+    renderer.shadowMap.enabled = false
+    renderer.setPixelRatio(1)
+    if (bloom) bloom.enabled = false
+    if (bokeh) bokeh.enabled = false
+    onResize()
+  }
 }
 applyRenderSettings()
 
@@ -455,6 +480,18 @@ function refreshVM() {
   $('batteryRow').classList.toggle('hidden', !hotbar.has('flashlight'))
 }
 let itemNameTimer = null
+// The freeze reporter. Installed once, before the first frame; it only draws
+// anything after something has actually gone wrong (see ui/Diagnostics.js).
+installDiagnostics({
+  canvas,
+  renderer,
+  level: () => levelName,
+  state: () => game.state
+})
+if (SAFE_MODE || NOWATER_MODE) {
+  noteError('mode', `diagnostic build: ${SAFE_MODE ? 'safe (no bloom/DOF/shadows)' : ''}${SAFE_MODE && NOWATER_MODE ? ' + ' : ''}${NOWATER_MODE ? 'plain sea material' : ''}`)
+}
+
 function showItemName(text) {
   const el = $('itemName')
   el.textContent = text
@@ -701,10 +738,43 @@ initLevelSelect({
   onSelect: (name, reason) => {
     pickedLevel = name
     if (reason === 'pick' && game.state === 'title') activateLevel(name)
-  }
+  },
+  // Enter anywhere in the picker opens the level (see startFromTitle)
+  onEnter: () => startFromTitle()
 })
 
-$('enterBtn').addEventListener('click', () => {
+// One way in, whoever asked: the ENTER button, the Enter key, or ENTER typed
+// into the level picker. The whole hand-over runs guarded — a throw in here
+// used to leave the title screen up (the game "did not start") with nothing
+// said about it — and a failure still drops into the level rather than
+// stranding the player on a dead title screen.
+function startFromTitle() {
+  if (game.state !== 'title') return
+  if (document.querySelector('.modal:not(.hidden)')) return // SETTINGS / CONTROLS take Enter first
+  try {
+    enterLevel()
+  } catch (err) {
+    noteError('enter', err)
+    $('titleScreen').classList.add('hidden')
+    $('hud').classList.remove('hidden')
+    game.state = 'playing'
+  }
+}
+$('enterBtn').addEventListener('click', startFromTitle)
+// The key itself: after a row is clicked the focus sits on that row (or in the
+// search box), so relying on the button meant a player who pressed Enter after
+// choosing a level got nothing at all. The picker's own Enter handling calls
+// startFromTitle too; this listener covers the case where nothing is focused.
+addEventListener('keydown', (e) => {
+  if (e.code !== 'Enter' && e.code !== 'NumpadEnter') return
+  if (e.repeat || e.defaultPrevented) return
+  const t = e.target
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+  if (game.state !== 'title') return
+  e.preventDefault()
+  startFromTitle()
+})
+function enterLevel() {
   audio.init()
   fadeOutMenuSong() // the menu song gives way to the level's own ambience
   $('titleScreen').classList.add('hidden')
@@ -719,7 +789,7 @@ $('enterBtn').addEventListener('click', () => {
   toast(LEVEL_COPY[levelName].toast, 4200)
   refreshVM()
   if (!isTouch) pcControls.lockPointer()
-})
+}
 $('resumeBtn').addEventListener('click', () => pcControls.lockPointer())
 $('newSeedBtn').addEventListener('click', () => { location.search = `?seed=${randSeed()}` })
 $('restartBtn').addEventListener('click', () => { location.search = `?seed=${randSeed()}` })
@@ -1994,8 +2064,21 @@ let elapsed = 0
 let focusSmooth = 9
 let batteryUiTimer = 0
 
+// The frame body lives in step(); animate() is only the guard around it. A
+// throw anywhere inside the frame used to leave the last good frame on screen
+// forever — the game looked *frozen* with a silent console. Now the frame is
+// reported and the loop keeps going, so a bug costs one frame instead of the
+// whole session.
 function animate() {
   requestAnimationFrame(animate)
+  try {
+    step()
+  } catch (err) {
+    noteError('frame', err)
+  }
+}
+
+function step() {
   // ?debugpos stats: accumulate the whole frame (scene + shadow + post passes)
   // in renderer.info instead of only the composer's last pass
   renderer.info.autoReset = false
@@ -2422,6 +2505,17 @@ function animate() {
   }
 
   composer.render()
+
+  if (DIAG_MODE) {
+    beat('frame', {
+      fps: Math.round(1 / Math.max(dt, 0.0001)),
+      calls: renderer.info.render.calls,
+      tris: renderer.info.render.triangles,
+      programs: renderer.info.programs ? renderer.info.programs.length : -1,
+      breath: Math.round(stats.breath),
+      near: world && world.near ? { submerged: world.near.submerged, eye: +world.near.eyeDepth.toFixed(1), zone: world.near.zoneId } : null
+    })
+  }
 }
 animate()
 
