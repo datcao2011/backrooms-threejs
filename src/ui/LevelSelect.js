@@ -46,7 +46,10 @@ function matchesClass(level, filter) {
   return filter === 'all' || classKey(level.cls) === filter
 }
 
-export function initLevelSelect({ initial = DEFAULT_LEVEL_ID, onSelect = () => {} } = {}) {
+// `onEnter` is the ENTER key: the picker owns the keyboard while the START
+// panel is up, so it is the only place that can turn Enter into "open this
+// level" no matter which row (or the search box) happens to hold the focus.
+export function initLevelSelect({ initial = DEFAULT_LEVEL_ID, onSelect = () => {}, onEnter = () => {} } = {}) {
   const els = {
     search: $('lvlSearch'),
     searchClear: $('lvlSearchClear'),
@@ -137,6 +140,14 @@ export function initLevelSelect({ initial = DEFAULT_LEVEL_ID, onSelect = () => {
       setQuery('')
       return
     }
+    // Enter in the search box opens the level the dossier shows — the same
+    // promise the ENTER button makes, without having to reach for the mouse
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+      e.preventDefault()
+      e.stopPropagation()
+      onEnter()
+      return
+    }
     // never let a keystroke aimed at the field reach the game controls
     e.stopPropagation()
   })
@@ -151,6 +162,15 @@ export function initLevelSelect({ initial = DEFAULT_LEVEL_ID, onSelect = () => {
   })
 
   function onRowKeydown(e) {
+    // a focused row is a <button>, so Enter/Space would re-pick it and go no
+    // further — the game never started and looked stuck on the title screen
+    if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') {
+      e.preventDefault()
+      e.stopPropagation()
+      select(e.currentTarget.dataset.id)
+      onEnter()
+      return
+    }
     const step = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0
     if (!step) return
     e.preventDefault()
