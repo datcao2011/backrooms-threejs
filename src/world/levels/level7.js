@@ -5,8 +5,9 @@
 // no source. The level is two rooms: the furnished **entrance room** at the
 // bottom of Level 6's stairwell — bookcase, coffee table, one chair, a
 // fluorescent ceiling lamp, carpet with a puddle no deeper than a puddle — and
-// the **ocean** itself. The entrance room's doorway is a hole through the
-// ceiling, about 4.5 m above the water, and the wiki is blunt about the only
+// the **ocean** itself. The entrance room is carved into the ceiling lid, its
+// floor flush with the lid's underside; the doorway is a hole in that floor,
+// about 4.5 m above the water. The wiki is blunt about the only
 // way back up: a rope or a ladder from the doorway to the surface. This level
 // hangs a taut guide cable down the same line, knotted at three rock spires so
 // the descent (and the way home) can be found in the dark.
@@ -38,15 +39,18 @@ import { mulberry32 } from './level0.js'
 
 // ---- the two rooms ----------------------------------------------------------
 export const WATER_Y = 0
-export const CEIL_Y = 4.5            // top of the concrete ceiling slab
-export const CEIL_UNDER = 4.2        // underside of it, over the water
+export const CEIL_UNDER = 4.5        // underside of the concrete lid, over the water
+export const CEIL_Y = 8.6            // top of the lid; the entrance room is carved into it
 export const SEA_FLOOR_Y = -118
 export const OCEAN_HALF = 320        // the water/ceiling square (fog hides the edge)
 
-// The entrance room sits ON the ceiling slab; its floor is the slab's top.
+// The entrance room is recessed INTO the concrete ceiling (the wiki: built
+// into the ceiling, the doorway opening straight down above the water). Its
+// floor is flush with the lid's underside, 4.5 m over the sea, and its walls
+// and ceiling sit inside the concrete mass — it is not a box on top of the lid.
 export const ROOM = {
   x0: -3.4, x1: 3.4, z0: -2.6, z1: 3.6,
-  floorY: CEIL_Y, ceilY: 7.6, wallT: 0.22,
+  floorY: CEIL_UNDER, ceilY: 7.6, wallT: 0.22,
   // the doorway: a hole straight through the slab, over the water
   hole: { x0: -1.15, x1: 1.15, z0: -1.9, z1: 0.1 },
   // three steel risers up to the Level 6 landing in the south-east corner

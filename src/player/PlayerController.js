@@ -67,6 +67,11 @@ export class PlayerController {
       let hit = false
       for (const c of colliders) {
         if (c.crouchGate && crouched) continue
+        // optional storey limits: a collider can apply only at certain heights
+        // (Level 7's entrance room walls end at its floor, so a diver in the
+        // sea underneath is not boxed in by them)
+        if (c.minY !== undefined && p.y < c.minY) continue
+        if (c.maxY !== undefined && p.y > c.maxY) continue
         if (c.seg) {
           // capsule wall (Level 2's 45° tunnels); min/max are its broadphase
           if (p.x < c.minX - RADIUS || p.x > c.maxX + RADIUS || p.z < c.minZ - RADIUS || p.z > c.maxZ + RADIUS) continue

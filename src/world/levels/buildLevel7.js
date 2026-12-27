@@ -1,8 +1,9 @@
 // Builds Level 7 "Thalassophobia": an ocean under a concrete ceiling.
 //
 // What is here, in build order:
-//   1. the ceiling slab (with the entrance room's doorway cut through it) and
-//      its girders, drips and mineral stalactites;
+//   1. the concrete ceiling lid (with the entrance room carved into it and
+//      its doorway opening straight down) and its girders, drips and mineral
+//      stalactites;
 //   2. the entrance room — carpet, bookcase, coffee table, chair, ceiling
 //      fluorescent, the puddle, the three steel risers down from Level 6 and
 //      the daylight square of the doorway in its floor;
@@ -145,20 +146,35 @@ export function buildLevel7(level, tex) {
   const darkCol = col(0x1a2222)
 
   // ============================ 1. ceiling slab ============================
-  // One slab over the whole sea, hollowed where the entrance room's doorway
-  // is. Four boxes around the hole, so there is a real square of open air over
-  // the water and the drop through it is honest.
+  // The concrete lid is a thick mass over the whole sea (CEIL_UNDER → CEIL_Y)
+  // and the entrance room is carved INTO it: its floor is flush with the
+  // lid's underside (the doorway is a hole in that floor, 4.5 m over the
+  // water), its walls line the cavity, and a concrete roof sits over its
+  // ceiling. Nothing stands on top of the lid, and from the sea you only ever
+  // see the concrete underside and the doorway. The slab is five boxes around
+  // the room cavity.
   const H = ROOM.hole
+  const R = ROOM
   const HALFOC = 320
-  const slabY = (CEIL_Y + CEIL_UNDER) / 2
+  const t = R.wallT
+  const floorY = R.floorY
+  const slabMid = (CEIL_UNDER + CEIL_Y) / 2
   const slabH = CEIL_Y - CEIL_UNDER
   const ceilC = col(0xb9c6bd)
-  bx(B('ceil'), 2 * HALFOC, slabH, HALFOC + H.z0, 0, slabY, (-HALFOC + H.z0) / 2, 0, 0, 0, 3.2, ceilC)
-  bx(B('ceil'), 2 * HALFOC, slabH, HALFOC - H.z1, 0, slabY, (HALFOC + H.z1) / 2, 0, 0, 0, 3.2, ceilC)
-  bx(B('ceil'), H.x0 + HALFOC, slabH, H.z1 - H.z0, (-HALFOC + H.x0) / 2, slabY, (H.z0 + H.z1) / 2, 0, 0, 0, 3.2, ceilC)
-  bx(B('ceil'), HALFOC - H.x1, slabH, H.z1 - H.z0, (HALFOC + H.x1) / 2, slabY, (H.z0 + H.z1) / 2, 0, 0, 0, 3.2, ceilC)
-  // girders every 16 m, both ways, a little below the slab
+  const cx0 = R.x0 - t, cx1 = R.x1 + t, cz0 = R.z0 - t, cz1 = R.z1 + t
+  const cavTop = R.ceilY + 0.18
+  // west and east of the room: full depth
+  bx(B('ceil'), HALFOC + cx0, slabH, 2 * HALFOC, (-HALFOC + cx0) / 2, slabMid, 0, 0, 0, 0, 3.2, ceilC)
+  bx(B('ceil'), HALFOC - cx1, slabH, 2 * HALFOC, (HALFOC + cx1) / 2, slabMid, 0, 0, 0, 0, 3.2, ceilC)
+  // north and south of the room, across only the room's own width
+  bx(B('ceil'), cx1 - cx0, slabH, HALFOC + cz0, (cx0 + cx1) / 2, slabMid, (-HALFOC + cz0) / 2, 0, 0, 0, 3.2, ceilC)
+  bx(B('ceil'), cx1 - cx0, slabH, HALFOC - cz1, (cx0 + cx1) / 2, slabMid, (HALFOC + cz1) / 2, 0, 0, 0, 3.2, ceilC)
+  // the concrete roof over the room's ceiling
+  bx(B('ceil'), cx1 - cx0, CEIL_Y - cavTop, cz1 - cz0, (cx0 + cx1) / 2, (CEIL_Y + cavTop) / 2, (cz0 + cz1) / 2, 0, 0, 0, 3.2, ceilC)
+  // girders every 16 m, both ways, a little below the slab (the two centre
+  // ones are skipped: they would run straight across the doorway hole)
   for (let i = -18; i <= 18; i++) {
+    if (i === 0) continue
     bx(B('ceil'), 2 * HALFOC, 0.22, 0.5, 0, CEIL_UNDER - 0.11, i * 16, 0, 0, 0, 3.2, tint(0x8f9a92, 0.9))
     bx(B('ceil'), 0.5, 0.22, 2 * HALFOC, i * 16, CEIL_UNDER - 0.11, 0, 0, 0, 0, 3.2, tint(0x8f9a92, 0.9))
   }
@@ -172,8 +188,6 @@ export function buildLevel7(level, tex) {
   }
 
   // ============================ 2. the entrance room ============================
-  const R = ROOM
-  const floorY = R.floorY
   const wallH = R.ceilY - R.floorY
   const roomWall = col(0x8e9c8c)
   // carpet: four patches around the doorway hole
@@ -182,7 +196,6 @@ export function buildLevel7(level, tex) {
   bx(B('carpet'), H.x0 - R.x0, 0.03, H.z1 - H.z0, (R.x0 + H.x0) / 2, floorY + 0.015, (H.z0 + H.z1) / 2, 0, 0, 0, 1.6, col(0x8b7f66))
   bx(B('carpet'), R.x1 - H.x1, 0.03, H.z1 - H.z0, (H.x1 + R.x1) / 2, floorY + 0.015, (H.z0 + H.z1) / 2, 0, 0, 0, 1.6, col(0x8b7f66))
   // walls: north, west, east, and the south wall split for the Level 6 door
-  const t = R.wallT
   const wallY = floorY + wallH / 2
   const doorW = 1.0, doorTop = R.stairs.steps * R.stairs.rise + 2.05
   bx(B('room'), R.x1 - R.x0 + t * 2, wallH, t, (R.x0 + R.x1) / 2, wallY, R.z0 - t / 2, 0, 0, 0, 2.2, roomWall)
@@ -279,14 +292,17 @@ export function buildLevel7(level, tex) {
     // The room is the one dry floor in the level, so it has to keep you in it:
     // four wall boxes (the door back up to Level 6 is shut — it is a `use`
     // volume, not a hole) plus the bookcase and the table you can walk around.
+    // `minY` keeps them to the room's storey: below the floor you are in the
+    // sea under the ceiling lid, and those walls must not box a diver in.
+    const minY = floorY - 0.5
     colliders.push(
-      { minX: R.x0 - t, maxX: R.x1 + t, minZ: R.z0 - t, maxZ: R.z0 },   // north
-      { minX: R.x0 - t, maxX: R.x0, minZ: R.z0 - t, maxZ: R.z1 + t },   // west
-      { minX: R.x1, maxX: R.x1 + t, minZ: R.z0 - t, maxZ: R.z1 + t },   // east
-      { minX: R.x0 - t, maxX: R.x1 + t, minZ: R.z1, maxZ: R.z1 + t },   // south (the shut door)
-      { minX: R.x0, maxX: R.x0 + 0.54, minZ: -1.2, maxZ: 1.42 },        // bookcase
-      { minX: -2.34, maxX: -0.76, minZ: 1.24, maxZ: 2.16 },             // coffee table
-      { minX: -3.0, maxX: -2.2, minZ: 2.1, maxZ: 2.9 }                  // chair
+      { minX: R.x0 - t, maxX: R.x1 + t, minZ: R.z0 - t, maxZ: R.z0, minY },   // north
+      { minX: R.x0 - t, maxX: R.x0, minZ: R.z0 - t, maxZ: R.z1 + t, minY },   // west
+      { minX: R.x1, maxX: R.x1 + t, minZ: R.z0 - t, maxZ: R.z1 + t, minY },   // east
+      { minX: R.x0 - t, maxX: R.x1 + t, minZ: R.z1, maxZ: R.z1 + t, minY },   // south (the shut door)
+      { minX: R.x0, maxX: R.x0 + 0.54, minZ: -1.2, maxZ: 1.42, minY },        // bookcase
+      { minX: -2.34, maxX: -0.76, minZ: 1.24, maxZ: 2.16, minY },             // coffee table
+      { minX: -3.0, maxX: -2.2, minZ: 2.1, maxZ: 2.9, minY }                  // chair
     )
   }
 
@@ -864,7 +880,11 @@ export function buildLevel7(level, tex) {
   // ============================ 11. the world's queries ============================
   const eye = { x: level.spawnWorld.x, y: level.spawnWorld.y, z: level.spawnWorld.z }
   const inHole = (x, z) => x > H.x0 && x < H.x1 && z > H.z0 && z < H.z1
-  const inRoom = (x, z) => x > R.x0 && x < R.x1 && z > R.z0 && z < R.z1
+  const inRoomXZ = (x, z) => x > R.x0 && x < R.x1 && z > R.z0 && z < R.z1
+  // "In the room" means over the carpet (not the doorway hole) and at floor
+  // height: below `floorY` you are in the sea, under the ceiling lid.
+  const inRoom = (x, z, y) => inRoomXZ(x, z) && !inHole(x, z) &&
+    (y === undefined || y > floorY - 0.1)
   function stairTop(x, z) {
     if (x < S.x0 || x > S.x1 || z < S.z0 || z > R.z1) return 0
     if (z >= S.z1) return floorY + S.steps * S.rise
@@ -881,8 +901,11 @@ export function buildLevel7(level, tex) {
   // stair risers, an island shelf, a spire crown, the stone platform, or the
   // carpeted abyss floor.
   function groundAt(x, z, y) {
-    if (inRoom(x, z)) {
-      if (inHole(x, z)) return SEA_FLOOR_Y
+    // The room floor is only ever handed back when you are at or above it:
+    // falling through the doorway (or swimming under the lid) must never be
+    // snapped back up onto the carpet.
+    const underLid = y !== undefined && y < floorY - 0.1
+    if (!underLid && inRoom(x, z)) {
       const st = stairTop(x, z)
       return st > 0 ? Math.max(st, floorY) : floorY
     }
@@ -912,14 +935,14 @@ export function buildLevel7(level, tex) {
   }
   const inWaterXZ = (x, z) => !inRoom(x, z) && !islandAt(x, z)
 
-  function inSafe(x, z) { return inRoom(x, z) }
+  function inSafe(x, z) { return inRoom(x, z, eye.y) }
   function nearestOnFixture(x, z) {
-    if (!inRoom(x, z)) return null
+    if (!inRoom(x, z, eye.y)) return null
     const d = Math.hypot(x - R.lamp.x, z - R.lamp.z)
     return { dist: d, fixture: fixtures[0] }
   }
   function litNear(x, z) {
-    if (inRoom(x, z)) return 1
+    if (inRoom(x, z, eye.y)) return 1
     // the dim, sourceless daylight of the level: brightest at the surface,
     // gone before the Twilight zone
     const depth = Math.max(0, WATER_Y - eye.y)
@@ -1013,7 +1036,7 @@ export function buildLevel7(level, tex) {
     const wave = waveHeightAt(px, pz, t)
     const surfaceY = wave
     const submerged = eye.y < surfaceY - 0.08
-    const inRoomNow = inRoom(px, pz)
+    const inRoomNow = inRoom(px, pz, eye.y)
     const boat = inRoomNow ? floorY : groundAt(px, pz, eye.y)
     const wet = !inRoomNow && boat <= surfaceY - 0.3 && eye.y <= surfaceY + 0.6
     STATE.inWater = wet

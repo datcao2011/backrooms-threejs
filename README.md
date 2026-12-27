@@ -377,17 +377,21 @@ An **impossibly large ocean** that seems to stretch in all directions, under
 a high **concrete ceiling** with a dim, sourceless daylight coming through
 it. The level is two rooms: the **entrance room** at the bottom of Level 6's
 stairs — bookcase, coffee table, one chair, a working fluorescent, carpet
-with a puddle no deeper than a puddle — and the **sea**, whose only surface
-is a doorway that is a **hole through the ceiling slab, 4.5 m above the
-water**. This build also hangs the wiki's rope: a taut **guide cable** from
+with a puddle no deeper than a puddle — and the **sea**. As the wiki has it,
+the entrance room is **carved into the concrete ceiling**: its floor is flush
+with the lid's underside, nothing sits on top of the ceiling, and the doorway
+is a **hole in that floor, 4.5 m above the water**. This build also hangs the wiki's rope: a taut **guide cable** from
 the doorway down to the cave, knotted at three rock spires, so the descent
 (and the way home) can be found in the dark.
 
 - **Arrival.** You come down Level 6's stairwell onto the room's steel
   landing (`y = 5.34`) facing the doorway. Step into it and you fall the
-  wiki's four and a half metres into the sea. The stub of a rope ladder on
-  the doorway lip climbs back up (`E`), and the **stairs** behind you go
-  back to Level 6.
+  wiki's four and a half metres into the sea. Drifting past the doorway edge
+  while below the floor keeps you falling into the water (the room floor is
+  only handed back when you are at or above it), and the room's walls only
+  exist at room height, so a diver under the ceiling is not boxed in. The
+  stub of a rope ladder on the doorway lip climbs back up (`E`), and the
+  **stairs** behind you go back to Level 6.
 - **The water.** One `ShaderMaterial` draws the whole 640 m sea: five
   directional swells displace the surface and the *same* wave function is
   differentiated per pixel for the normal, so the shading is smooth even

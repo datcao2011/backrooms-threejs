@@ -40,6 +40,11 @@ const holeMid = { x: (level.ROOM.hole.x0 + level.ROOM.hole.x1) / 2, z: (level.RO
 check('the doorway is a hole through the floor', world.groundAt(holeMid.x, holeMid.z, sp.y) === level.SEA_FLOOR_Y,
   `ground under the doorway = ${world.groundAt(holeMid.x, holeMid.z, sp.y)}`)
 check('the room is a safe haven', world.inSafe(sp.x, sp.z) === true)
+check('the entrance room is carved into the ceiling, not sitting on top of it',
+  level.ROOM.floorY === level.CEIL_UNDER && level.CEIL_Y > level.ROOM.ceilY,
+  `floor ${level.ROOM.floorY} / lid underside ${level.CEIL_UNDER} / lid top ${level.CEIL_Y} / room ceiling ${level.ROOM.ceilY}`)
+check('the doorway is 4.5 m over the sea', Math.abs(level.ROOM.floorY - 4.5) < 0.01 &&
+  world.groundAt(holeMid.x, holeMid.z, sp.y) === level.SEA_FLOOR_Y)
 
 // ---------- 2. the water ----------
 {
@@ -128,6 +133,35 @@ check('the room is a safe haven', world.inSafe(sp.x, sp.z) === true)
   controller.velY = 0
   const roomWater = world.waterAt(controller.pos.x, controller.pos.z, controller.pos.y, 0)
   check('the entrance room is not water', roomWater.inWater === false)
+
+  // walking through the doorway (not jumping across it) must fall into the
+  // sea and stay there: no snap back up onto the room carpet when you drift
+  // past the hole's edge while below the floor
+  controller.pos.set(0, level.ROOM.floorY, 0.8)
+  controller.velY = 0; controller.grounded = true; controller.yaw = 0
+  controller.swimming = false
+  let snapped = false
+  for (let i = 0; i < 300; i++) {
+    controller.keys = new Set(i > 5 ? ['KeyW'] : [])
+    const w = world.waterAt(controller.pos.x, controller.pos.z, controller.pos.y, 40 + i / 60)
+    controller.update(1 / 60, world.colliders, { groundAt: world.groundAt, water: w, staminaOk: true })
+    if (i > 40 && controller.pos.y > level.ROOM.floorY - 0.5) snapped = true
+  }
+  check('walking into the doorway drops you into the sea (no teleport back to the room)',
+    !snapped && controller.swimming && controller.pos.y < 0 && controller.pos.z < level.ROOM.z0,
+    `y ${controller.pos.y.toFixed(2)} z ${controller.pos.z.toFixed(2)} swimming ${controller.swimming}`)
+
+  // below the ceiling lid the room's walls do not exist: a diver can swim out
+  // from under the room footprint
+  controller.pos.set(0, -5, -1.5)
+  controller.velY = 0; controller.swimming = true; controller.yaw = 0
+  for (let i = 0; i < 240; i++) {
+    controller.keys = new Set(['KeyW'])
+    const w = world.waterAt(controller.pos.x, controller.pos.z, controller.pos.y, 60 + i / 60)
+    controller.update(1 / 60, world.colliders, { groundAt: world.groundAt, water: w, staminaOk: true })
+  }
+  check('a diver under the room is not boxed in by the room walls',
+    controller.pos.z < level.ROOM.z0 - 0.5, `z ${controller.pos.z.toFixed(2)}`)
 }
 
 // ---------- 4. the way down: guide cable + air pockets ----------
