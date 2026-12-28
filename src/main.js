@@ -122,7 +122,7 @@ const stats = new PlayerStats()
 function applyLevelMood(name) {
   // Level 6 is the one truly lightless level: kill even the global image-based
   // ambience (warm PMREM strips) so zero lights really renders black.
-  scene.environmentIntensity = name === 'level6' ? 0 : name === 'level7' ? 0.22 : 1
+     scene.environmentIntensity = name === 'level6' ? 0 : name === 'level7' ? 0.22 : name === 'level8' ? 0.12 : 1
   // deep-dark moods: unlit stretches read near-black until the flashlight
   // sweeps them; pools of tube light carry the contrast
   if (name === 'level1') {
@@ -1039,7 +1039,7 @@ function startNoclip(target = NEXT_LEVEL[levelName], push = world.exitPush) {
 const SOON_COPY = {
   level7: {
     kicker: 'THE CRACK IN THE MOUNTAIN NARROWS TO A ROOM-SHAPED DARK, AND THE LIGHT IN IT IS NOT YOURS.',
-    sub: 'Level 8 — through the underwater cave in the mountain out from the entrance room — is under construction'
+    sub: 'Level 8 — Cave Systems. The 9th Road is the only safe way through the dark.'
   },
   level69: {
     kicker: 'THE TUNNEL SWALLOWS THE HEADLIGHTS. SEVENTEEN HOURS OF IT. THE ROOF LIGHTS COME ON ONE AT A TIME.',
@@ -1715,7 +1715,9 @@ function updateLevel69(dt, prox) {
 
 // ============================ Level 8 rules (Cave Systems) ============================
 const LEVEL8_EVENTS = {
-  note() { audio.paper() }
+  note() { audio.paper() },
+  tarNear() { audio.click(); toast('A pool of boiling tar. Hands reach out of it. Step back.', 3200); hurtSanity(1.5) },
+  spiders() { audio.click(); toast('Chittering in the dark. Something with too many legs.', 3000) }
 }
 function updateLevel8(dt, prox) {
   for (const ev of world.events.splice(0)) if (LEVEL8_EVENTS[ev.type]) LEVEL8_EVENTS[ev.type](ev)

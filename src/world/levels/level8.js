@@ -1,107 +1,104 @@
 // Level 8 — "Cave Systems" (Backrooms Wikidot, CC BY-SA 3.0).
 //
-// A sprawling network of organic karst caves: cold, dark, and fraught with
-// peril. The 9th Road runs through islands of stability from the entrance pool
-// (Level 7's slot canyon) out to the exit at Level 9. This build is a tight,
-// seeded cave maze of rock tunnels; the exit is a stairwell cut into the east
-// wall of the far cell, leading down to Level 9.
+// A sprawling, organic karst cave network: no grids, no flat walls. Twisting
+// tunnels, tight crawlways and huge chambers, slopes, streams and pools,
+// stalactites/stalagmites, floating rocks, bioluminescent accents. The
+// 9th Road cuts through it from the arrival lake (west) to the stairwell
+// (east) that leads to Level 9. Zones: Hyperspace Lane, Rottnest Jungle,
+// New Movile Cave, Handyland, The Hive.
 
 import { mulberry32 } from './level0.js'
 
-export const COLS = 12
-export const ROWS = 12
-export const CELL = 3.6
-export const WALL_H = 3.4
-export const HALF_T = 0.35 // rock wall half-thickness
+// A hand-authored chain of chambers along an east-west spine. Each chamber
+// has a centre (cx,cz), half-extents (rx,rz) and a ceiling height. Tunnels
+// connect chamber[i] to chamber[i+1].
+export const CHAMBERS = [
+  { name: 'Arrival',       cx: 6,   cz: 0,   rx: 9,  rz: 7,  ceil: 7,  type: 'arrival' },
+  { name: 'Hyperspace',    cx: 26,  cz: -2,  rx: 6,  rz: 14, ceil: 9,  type: 'hyperspace' },
+  { name: 'Rottnest',      cx: 46,  cz: 4,   rx: 11, rz: 9,  ceil: 12, type: 'rottnest' },
+  { name: 'NewMovile',     cx: 68,  cz: -3,  rx: 8,  rz: 10, ceil: 8,  type: 'movile' },
+  { name: 'Handyland',     cx: 90,  cz: 2,   rx: 10, rz: 8,  ceil: 10, type: 'handyland' },
+  { name: 'TheHive',       cx: 112, cz: -1,  rx: 9,  rz: 11, ceil: 11, type: 'hive' },
+  { name: 'ExitTunnel',    cx: 132, cz: 0,   rx: 5,  rz: 5,  ceil: 6,  type: 'exit' }
+]
 
-const idx = (x, z) => z * COLS + x
+export const ROAD_MARKER_EVERY = 50 // metres along the spine
 
 export function generateLevel8(seed) {
   const rng = mulberry32(((seed >>> 0) ^ 0x8c08e7a9) >>> 0)
 
-  const vWall = Array.from({ length: COLS + 1 }, () => new Array(ROWS).fill(true))
-  const hWall = Array.from({ length: COLS }, () => new Array(ROWS + 1).fill(true))
+  const spawn = { x: CHAMBERS[0].cx - 4, z: CHAMBERS[0].cz }
+  const spawnWorld = { x: spawn.x, z: spawn.z, yaw: 0 } // facing east
 
-  const openV = (x, z) => { vWall[x][z] = false }
-  const openH = (x, z) => { hWall[x][z] = false }
-  const carve = (x1, z1, x2, z2) => {
-    const dx = x2 - x1, dz = z2 - z1
-    if (dx === 1) openV(x1 + 1, z1)
-    else if (dx === -1) openV(x1, z1)
-    else if (dz === 1) openH(x1, z1 + 1)
-    else if (dz === -1) openH(x1, z1)
-  }
-  const openDirs = (x, z) => {
-    const out = []
-    if (x > 0 && !vWall[x][z]) out.push({ dx: -1, dz: 0 })
-    if (x < COLS - 1 && !vWall[x + 1][z]) out.push({ dx: 1, dz: 0 })
-    if (z > 0 && !hWall[x][z]) out.push({ dx: 0, dz: -1 })
-    if (z < ROWS - 1 && !hWall[x][z + 1]) out.push({ dx: 0, dz: 1 })
-    return out
-  }
-
-  // recursive backtracker
-  const visited = new Uint8Array(COLS * ROWS)
-  const stack = [[0, 0]]
-  visited[0] = 1
-  while (stack.length) {
-    const [cx, cz] = stack[stack.length - 1]
-    const opts = []
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = cx + dx, nz = cz + dz
-      if (nx < 0 || nz < 0 || nx >= COLS || nz >= ROWS) continue
-      if (visited[idx(nx, nz)]) continue
-      opts.push([nx, nz])
-    }
-    if (!opts.length) { stack.pop(); continue }
-    const [nx, nz] = opts[Math.floor(rng() * opts.length)]
-    carve(cx, cz, nx, nz)
-    visited[idx(nx, nz)] = 1
-    stack.push([nx, nz])
-  }
-  // light braiding for loops
-  for (let i = 0; i < COLS * ROWS * 0.25; i++) {
-    const x = Math.floor(rng() * COLS), z = Math.floor(rng() * ROWS)
-    const walls = []
-    if (x > 0 && vWall[x][z]) walls.push(['v', x, z])
-    if (x + 1 < COLS && vWall[x + 1][z]) walls.push(['v', x + 1, z])
-    if (z > 0 && hWall[x][z]) walls.push(['h', x, z])
-    if (z + 1 < ROWS && hWall[x][z + 1]) walls.push(['h', x, z + 1])
-    if (!walls.length) continue
-    const w = walls[Math.floor(rng() * walls.length)]
-    if (w[0] === 'v') vWall[w[1]][w[2]] = false
-    else hWall[w[1]][w[2]] = false
-  }
-
-  const spawnCell = { x: 0, z: 0 }
-  const exitCell = { x: COLS - 1, z: ROWS - 1 }
-
-  const spawnDirs = openDirs(spawnCell.x, spawnCell.z)
-  let spawnDir = spawnDirs[0] || { dx: 1, dz: 0 }
-  if (spawnDirs.length > 1) spawnDir = spawnDirs[Math.floor(rng() * spawnDirs.length)]
-  const spawnYaw = spawnDir.dx === 1 ? -Math.PI / 2
-    : spawnDir.dx === -1 ? Math.PI / 2
-      : spawnDir.dz === 1 ? Math.PI : 0
-  const spawn = { x: (spawnCell.x + 0.5) * CELL, z: (spawnCell.z + 0.5) * CELL }
-  const spawnWorld = { x: spawn.x, z: spawn.z, yaw: spawnYaw }
-
-  const exitZ = (exitCell.z + 0.5) * CELL
-  const exitFaceX = COLS * CELL - HALF_T
+  // exit at the east end of the last chamber
+  const last = CHAMBERS[CHAMBERS.length - 1]
+  const exitX = last.cx + 2
+  const exitZ = last.cz
+  const exitFaceX = last.cx + 4
   const exitCross = {
     dirX: 1, dirZ: 0, perpX: 0, perpZ: 1,
-    cx: exitFaceX - 2.3, cz: exitZ, half: 1.2, depth: 2.3, crossAt: 1.55
+    cx: exitFaceX - 1.6, cz: exitZ, half: 1.6, depth: 2.0, crossAt: 1.4
   }
   const exitPush = { x: 1, z: 0 }
 
-  const cellCenter = (c) => ({ x: (c.x + 0.5) * CELL, z: (c.z + 0.5) * CELL })
+  // 9th Road markers every ~50 m along the spine (x positions)
+  const markers = []
+  for (let x = 0; x <= last.cx + 4; x += ROAD_MARKER_EVERY) {
+    const m = CHAMBERS.reduce((a, c) => (Math.abs(c.cx - x) < Math.abs(a.cx - x) ? c : a), CHAMBERS[0])
+    markers.push({ x, z: m.cz + (rng() - 0.5) * 1.5, num: Math.round(x / 5) + 70 })
+  }
+
+  // streams: one through Hyperspace, one through Rottnest
+  const streams = [
+    { x0: 18, x1: 34, z: -2, width: 2.4 },
+    { x0: 40, x1: 52, z: 5, width: 2.0 }
+  ]
+
+  // tar pools (Hands of Tar) — Handyland + a couple elsewhere
+  const tarPools = [
+    { x: 86, z: 4, r: 2.6 },
+    { x: 94, z: -3, r: 2.0 },
+    { x: 50, z: -6, r: 1.8 }
+  ]
+
+  // spider nests (cocoons) — New Movile + The Hive
+  const spiderNests = [
+    { x: 64, z: -6, n: 8 }, { x: 72, z: 4, n: 6 },
+    { x: 108, z: -5, n: 10 }, { x: 116, z: 6, n: 7 }
+  ]
+
+  // light guides (glowing orbs) — Hyperspace Lane
+  const lightGuides = []
+  for (let i = 0; i < 14; i++) lightGuides.push({ x: 16 + i * 1.6, z: -2 + Math.sin(i * 0.9) * 3, y: 2 + (i % 3) * 0.6 })
+
+  // mushrooms (Rottnest Jungle)
+  const mushrooms = []
+  for (let i = 0; i < 28; i++) mushrooms.push({
+    x: 38 + (rng() * 14 - 7), z: 4 + (rng() * 12 - 6),
+    h: 1.6 + rng() * 2.6, cap: 1.2 + rng() * 1.4
+  })
+
+  // stone hands (Handyland)
+  const hands = []
+  for (let i = 0; i < 18; i++) hands.push({
+    x: 84 + rng() * 14, z: -4 + rng() * 10, rot: rng() * Math.PI * 2
+  })
+
+  // floating rocks scatter
+  const floatRocks = []
+  for (let i = 0; i < 40; i++) floatRocks.push({
+    x: rng() * 128 + 4, z: (rng() - 0.5) * 24, y: 3 + rng() * 6, s: 0.6 + rng() * 1.8, rot: rng() * Math.PI * 2
+  })
+
+  // stalactites/stalagmites counts per chamber
+  const stalCount = CHAMBERS.reduce((a, c) => a + Math.round((c.rx * c.rz) / 6), 0)
 
   return {
-    seed, COLS, ROWS, CELL, WALL_H, HALF_T,
-    W: COLS, H: ROWS,
-    vWall, hWall, openDirs,
-    spawn, spawnWorld, spawnCell,
-    exitCell, exitZ, exitFaceX, exitCross, exitPush,
-    cellCenter
+    seed, rng,
+    spawn, spawnWorld,
+    exitX, exitZ, exitFaceX, exitCross, exitPush,
+    chambers: CHAMBERS, markers, streams, tarPools, spiderNests,
+    lightGuides, mushrooms, hands, floatRocks, stalCount
   }
 }
 

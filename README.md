@@ -490,18 +490,25 @@ runs through islands of stability where space and gravity behave.
 
 - **Arrival.** You come down Level 7's slot canyon in the mountain and land
   in a dark stone chamber. The fluorescent hum is gone; the air is cold and
-  damp. The 9th Road marker is the only light-painted thing in the room.
-- **The caves.** A seeded maze of rock tunnels (12 × 12 cells, 3.6 m wide,
-  3.4 m tall). Walls are thick, rough stone; the ceiling is board-formed
-  concrete stained by condensation; the floor is wet rock. Stalactites hang
-  from the ceiling and stalagmites rise from the floor, with loose rock
-  scattered underfoot. No entity is on record in this build; the danger is
-  the dark and the disorientation.
-- **The way out.** The far east cell holds a stairwell cut into the rock —
+  damp. The 9th Road welcome marker is the only light-painted thing in the
+  room, and the rock around you is jagged and spiked like iron bars.
+- **The caves.** A chain of organic karst chambers cut into the rock — no
+  grid, no flat walls. Twisting tunnels and tight crawlways link huge
+  chambers: the **Hyperspace Lane** (narrow glowing tunnels with light
+  guides and a cold stream), **Rottnest Jungle** (giant bioluminescent
+  mushrooms under a doline light shaft), **New Movile Cave** (wet, dark,
+  spider nests), **Handyland** (stone hands, red moss, boiling tar pools),
+  and **The Hive** (swarming spiders). Walls are noise-displaced wet rock
+  with triplanar mapping; stalactites hang at odd angles and stalagmites rise
+  from the floor; floating rocks drift in the larger chambers; streams and
+  pools cut across the floor. The 9th Road markers stand about every 50 m.
+- **Hazards.** Boiling tar pools with hands of tar reach out if you step
+  close; spider nests stir the dark when you near them. Both warn you first.
+- **The way out.** The far east chamber holds a stairwell cut into the rock —
   walking through it noclips into **Level 9** (the suburbs). Follow the
   tunnels east; the 9th Road markers count the way.
-- **Supplies.** Two notes: `l8-arrival` (on the floor just off the arrival)
-  and `l8-exit` (beside the stairwell).
+- **Supplies.** Notes `l8-arrival` and `l8-road`, Almond Water in Rottnest,
+  a battery in Handyland.
 - **Sound.** No mains hum worth the name — a low stone drone and a cold
   rumble underfoot, with the drip of water echoing off the rock.
 
