@@ -208,6 +208,13 @@ function applyLevelMood(name) {
     hemi.color.set(0xa8bdb2); hemi.groundColor.set(0x14201d); hemi.intensity = 0.5
     amb.color.set(0x3a4c46); amb.intensity = 0.12
     overheadShadow.color.set(0xd4e6dc)
+  } else if (name === 'level8') {
+    // cave systems: pitch-black stone, cold damp air, no sun at all
+    scene.background.set(0x0a0c0a)
+    scene.fog.color.set(0x101410); scene.fog.density = 0.05
+    hemi.color.set(0x8a9a8a); hemi.groundColor.set(0x0a0e0a); hemi.intensity = 0.012
+    amb.color.set(0x2a342a); amb.intensity = 0.006
+    overheadShadow.color.set(0xcfe0d4)
   } else if (name === 'level5') {
     // warm 1930s hotel: amber ambient, soft golden fog, lamplight everywhere
     scene.background.set(0x1a120a)
@@ -229,7 +236,7 @@ function applyLevelMood(name) {
 // where each level's exit leads (null: nothing built past it yet)
 // Level 69 is a side level: it hangs off the unmarked door in Level 3, so
 // Level 3's own way on is still the elevator, and the road ends in nothing yet.
-const NEXT_LEVEL = { level0: 'level1', level1: 'level2', level2: 'level3', level3: 'level4', level4: 'level5', level5: 'level6', level6: 'level7', level7: null, level9: 'level11', level10: 'level11', level11: null, level69: 'level11', level154: 'level1' }
+const NEXT_LEVEL = { level0: 'level1', level1: 'level2', level2: 'level3', level3: 'level4', level4: 'level5', level5: 'level6', level6: 'level7', level7: 'level8', level8: 'level9', level9: 'level11', level10: 'level11', level11: null, level69: 'level11', level154: 'level1' }
 const defaultObjective = () => LEVEL_COPY[levelName].objectiveAlt || LEVEL_COPY[levelName].objective
 
 function activateLevel(name) {
@@ -1706,6 +1713,18 @@ function updateLevel69(dt, prox) {
   else setObjective(`Follow the hazard lights. Car ${Math.max(1, (st ? st.cpCar : 0) + 1)} of ${world.cars.length} — the service tunnel is in the east wall at the far end.`)
 }
 
+// ============================ Level 8 rules (Cave Systems) ============================
+const LEVEL8_EVENTS = {
+  note() { audio.paper() }
+}
+function updateLevel8(dt, prox) {
+  for (const ev of world.events.splice(0)) if (LEVEL8_EVENTS[ev.type]) LEVEL8_EVENTS[ev.type](ev)
+  const fx = world.playerEffect
+  hurtSanity(fx.sanity * dt)
+  if (prox > 0.4) setObjective('A stairwell cut into the rock. Walk through it — the suburbs are on the other side.')
+  else setObjective('Follow the tunnels east. The 9th Road markers count the way to the stairwell.')
+}
+
 // ============================ Level 9 rules (The Suburbs) ============================
 const L9_WHISPERS = [
   'Somewhere three streets over, a screen door bangs shut.',
@@ -2220,6 +2239,7 @@ function step() {
     else if (levelName === 'level5') updateLevel5(dt, prox)
     else if (levelName === 'level6') updateLevel6(dt, prox)
     else if (levelName === 'level7') updateLevel7(dt, prox)
+    else if (levelName === 'level8') updateLevel8(dt, prox)
     else if (levelName === 'level9') updateLevel9(dt, prox)
     else if (levelName === 'level10') updateLevel10(dt, prox)
     else if (levelName === 'level11') updateLevel11(dt, prox)

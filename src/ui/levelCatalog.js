@@ -185,6 +185,22 @@ export const LEVEL_CATALOG = [
     wiki: 'https://backrooms-wiki.wikidot.com/level-7'
   },
   {
+    id: 'level8',
+    num: 8,
+    name: 'Cave Systems',
+    cls: 4,
+    summary: 'Dark karst caves and cold stone tunnels. The 9th Road is the only safe way through.',
+    aliases: ['cave', 'caves', '9th road', 'rock', 'underground'],
+    quote: 'A sprawling network of underground caves, its web of tunnels interwoven into a suffocating prison. It is cold, dark, and fraught with peril, predators lurking at every turn.',
+    objective: 'Follow the <b>9th Road</b> markers through the caves to the <b>stairwell</b> in the far east. Stay on the path. <b>E</b> interacts.',
+    hudObjective: 'Follow the cave tunnels to the stairwell in the far east (Level 9). Stay on the 9th Road.',
+    hudObjectiveAlt: 'Cold dark stone. The 9th Road is the only safe way through.',
+    toast: 'Level 8 — Cave Systems. Dark karst caves. The 9th Road is the only safe way through.',
+    collapse: 'You come to on cold stone, the echo of water in your ears.',
+    rating: ['Unsafe.', 'Unsecure.', 'High Entity Count.'],
+    wiki: 'https://backrooms-wiki.wikidot.com/level-8'
+  },
+  {
     id: 'level9',
     num: 9,
     name: 'The Suburbs',

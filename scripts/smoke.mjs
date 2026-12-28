@@ -35,7 +35,7 @@ const THREE = await import('three')
 const { makeTextures } = await import('../src/world/textures.js')
 const { LevelManager } = await import('../src/world/LevelManager.js')
 
-const LEVELS = ['level0', 'level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level9', 'level10', 'level11', 'level69', 'level154']
+const LEVELS = ['level0', 'level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8', 'level9', 'level10', 'level11', 'level69', 'level154']
 const SEEDS = [1, 7, 42, 99]
 const FRAMES = 120
 const cam = new THREE.PerspectiveCamera()

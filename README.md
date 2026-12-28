@@ -405,8 +405,8 @@ the doorway down to the cave, knotted at three rock spires, so the descent
   the ceiling drips onto it and leaves its own.
 - **Lặn / nổi — dive and surface.** In the water the player floats with their
   eyes just above the waterline (the float height tracks the swell).
-  **DIVE = the sprint key** (`Shift`, or the on-screen **DIVE** toggle with
-  `LẶN` on it), **RISE = the jump key** (`Space`, or **JUMP** held), and with
+  **DIVE = the sprint key** (`Shift`, or the on-screen **DIVE** toggle),
+  **RISE = the jump key** (`Space`, or **JUMP** held), and with
   neither held the water slowly lifts you back to the surface. `WASD`/the
   joystick swims at 2.75 m/s (3.3 while diving); sprint is disabled in water,
   footsteps stop and the camera picks up a swimmer's sway and roll.
@@ -476,6 +476,38 @@ the doorway down to the cave, knotted at three rock spires, so the descent
 Level 7 is reached from **Level 6** (the steel stairwell in the far
 south-east cell) and is also selectable from the title screen for a direct
 run.
+
+### LEVEL 8 — “Cave Systems” · Survival Difficulty 4
+
+- Unsafe. Unsecure. High Entity Count.
+
+A **sprawling network of underground caves** — cold, dark, and fraught with
+peril. Organic karst tunnels, jagged spikes, loose rock and stalactites.
+Level 8 is the last of the initial twelve whose environment is wholly
+enclosed. The **9th Road** is the only safe route through: M.E.G. markers
+line the tunnels from the entrance pool to the exit at Level 9, and the road
+runs through islands of stability where space and gravity behave.
+
+- **Arrival.** You come down Level 7's slot canyon in the mountain and land
+  in a dark stone chamber. The fluorescent hum is gone; the air is cold and
+  damp. The 9th Road marker is the only light-painted thing in the room.
+- **The caves.** A seeded maze of rock tunnels (12 × 12 cells, 3.6 m wide,
+  3.4 m tall). Walls are thick, rough stone; the ceiling is board-formed
+  concrete stained by condensation; the floor is wet rock. Stalactites hang
+  from the ceiling and stalagmites rise from the floor, with loose rock
+  scattered underfoot. No entity is on record in this build; the danger is
+  the dark and the disorientation.
+- **The way out.** The far east cell holds a stairwell cut into the rock —
+  walking through it noclips into **Level 9** (the suburbs). Follow the
+  tunnels east; the 9th Road markers count the way.
+- **Supplies.** Two notes: `l8-arrival` (on the floor just off the arrival)
+  and `l8-exit` (beside the stairwell).
+- **Sound.** No mains hum worth the name — a low stone drone and a cold
+  rumble underfoot, with the drip of water echoing off the rock.
+
+Level 8 is reached from **Level 7** (the slot canyon in the mountain) and
+is also selectable from the title screen for a direct run.
+
 
 ### LEVEL 9 — “The Suburbs” · Survival Difficulty 5
 
@@ -830,7 +862,7 @@ keybinds persist in `localStorage`. On touch devices, **EDIT OVERLAYS** is
 
 Mobile: left virtual joystick to move, drag right side to look, on-screen
 buttons for Jump / Crouch / Sprint / Interact / Use, tap the hotbar to switch.
-In water a sixth button appears — **LẶN / DIVE**, a toggle that sinks you —
+In water a sixth button appears — **DIVE**, a toggle that sinks you —
 and holding **JUMP** swims you back up.
 
 ## Items

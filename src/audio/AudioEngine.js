@@ -64,7 +64,9 @@ export class AudioEngine {
       level6: { hum: 0.0004, drone: 22, rumble: 0.006, whirr: 0 },
       // the ocean: no mains at all, a deep water rumble, and the swell in and
       // out underneath everything (main.js feeds the wash with waves())
-      level7: { hum: 0.0005, drone: 31, rumble: 0.15, whirr: 0.001 }
+      level7: { hum: 0.0005, drone: 31, rumble: 0.15, whirr: 0.001 },
+      // the caves: no mains, a low stone drone, and a cold rumble underfoot
+      level8: { hum: 0.001, drone: 24, rumble: 0.1, whirr: 0.002 }
     }[name] || { hum: 0.028, drone: 54, rumble: 0.008, whirr: 0 }
     this.humBase = mood.hum
     this.whirrBase = mood.whirr
