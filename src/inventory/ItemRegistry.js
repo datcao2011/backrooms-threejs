@@ -850,6 +850,67 @@ Do not follow the cable past the third spire. It ends at the cave, yes, but betw
 If it comes up at you: your flashlight. Everything else down here has lived without light for a very long time, and that one cannot bear it. It will fold away from the beam.
 
 Tiny is a different problem. Tiny hears. If you hear a long, low sound like a hull being struck, it is already turning, and the only thing that will stop it is noise loud enough to hurt: the bell at the pipe circle, or nothing at all — go still, let it pass, and do not swim.`
+  },
+
+  // ===================== Level 8 — Cave Systems =====================
+  'l8-arrival': {
+    title: "NOTE — water-swollen, in a dead man's backpack",
+    body: `If you are reading this you came out of the water like I did. Sit down. Warm up. Then read it twice.
+
+You are in the caves. Level 8. The 9th Road is the only part of them that behaves: it is marked every fifty metres with an M.E.G. plate, it runs from the entrance pool to the mouth at Level 9, and it goes through the islands of stability — stretches where space and gravity work like they should. Off the road they do not. Tunnels loop back on themselves. The floor pulls sideways. Do not go exploring.
+
+Take the orange suit. It is warm on the inside and waterproof on the outside. Do not get in the water again — it is cold enough to kill you, and the almond water is only safe to drink, not to swim in.
+
+Follow the plates. If you lose them, go back to the last one you saw. If you see a sign you cannot read, do not touch anything near it.
+
+I am sorry about the suit.`
+  },
+  'l8-road': {
+    title: 'SCRAP — nailed to the post at Marker #69',
+    body: `The road is not the tunnels. The road is the plates.
+
+Fifty metres, give or take. If you have walked more than fifty metres and not seen one, you are off it — the cave will feel wrong first: the floor softens under you, the water runs the wrong way up a wall, the rock starts to look like something it is not. Go back to the last plate.
+
+The four things that kill people on the road, in order:
+
+Water. It rises faster than you can back out. When you hear it, go up — not forward.
+Air. New Movile smells of rotten eggs. Do not stop in it. Do not sleep in it.
+Tar. The black pools with a hand in them. Stay out of arm's reach.
+Rock. The floating ones. Do not touch them. They fall.
+
+And the batteries. Your light goes faster down here than it should. Carry two.`
+  },
+  'l8-hive': {
+    title: 'SCRAP — torn, beside a glyph',
+    body: `If you have found this, you have found the glyph, and that means you are already too close.
+
+The symbol is a Veiled mark. They kept these colonies — spiders, thousands of them, in a cave that has no food to feed them and no reason to hold them. Whatever they did to them, the things are territorial and they are venomous and they come as one body when you disturb a nest.
+
+Do not touch the nests. Do not touch the glyph. Sketch it if you can, back out the way you came, and tell the first M.E.G. person you meet — Outpost Hollow Nest is east along the road.
+
+If they are already on you: water. Most of them cannot swim. Otherwise — the road. Get back to the road.`
+  },
+  'l8-outpost': {
+    title: 'NOTE — pinned to the Hollow Nest board',
+    body: `OUTPOST HOLLOW NEST — M.E.G. / Harmouth Speleological Society
+
+Water, batteries, a fire. Take what you need. Leave the rest for the next one.
+
+East from here the road climbs: the Breakdown first — the roof came down there and some of the boulders never landed, so keep to the middle of the road and do not touch the ones that hang. Then the gate, and then the mouth, where the rock turns to sand, and sand to gravel, and gravel to asphalt, and the dark gets a light in it.
+
+That light is Level 9.
+
+What is behind you: Handyland (do not touch the stone hands), New Movile (do not linger), the temple (do not harm the fungi), the Hive (do not go in at all), and the road itself, which brought you here.
+
+Travel in threes, sleep in shifts, and keep your eyes open. Hypothermia takes people the way sleep does — quietly, and only when they stop walking.`
+  },
+  'l8-road-end': {
+    title: 'SCRAP — a last marker, at the mouth',
+    body: `The rock turns to sand, the sand to gravel, and the gravel to asphalt under your feet.
+
+From here you can see it — a dim glow ahead, the first light in the caves that is not alive and not burning something. Walk toward it. Do not run, and do not look back. The road does not go back.
+
+The nightmare is over. Probably.`
   }
 }
 

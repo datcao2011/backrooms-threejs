@@ -1593,8 +1593,80 @@ export function makeTextures() {
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2, 0, 7); ctx.fill()
   })
 
+  // ---------- Level 8: Level 8 "Cave Systems" ----------
+  // Karst limestone walls: dark, wet, bedded rock with calcite flowstone and
+  // the pale mineral bloom where water has run down it for a long time. The
+  // vertex colour of the cave mesh (darker at the floor, cooler in the
+  // vault) does the rest of the grading.
+  const l8Rock = {
+    map: canvasTex(512, (ctx, S) => {
+      ctx.fillStyle = '#5d6259'; ctx.fillRect(0, 0, S, S)
+      // tilted bedding planes — the phreatic tubes cut across them
+      for (let y = -S; y < S * 2; y += 34 + Math.random() * 26) {
+        const t = 0.8 + Math.random() * 0.4
+        ctx.save(); ctx.translate(0, y); ctx.rotate(-0.12)
+        ctx.fillStyle = `rgba(${104 * t | 0},${109 * t | 0},${100 * t | 0},0.9)`
+        ctx.beginPath(); ctx.moveTo(-40, 0)
+        for (let x = -40; x <= S + 40; x += 48) ctx.lineTo(x, Math.sin(x * 0.013 + y) * 7 + (Math.random() - 0.5) * 4)
+        ctx.lineTo(S + 40, 18 + Math.random() * 22); ctx.lineTo(-40, 18 + Math.random() * 22)
+        ctx.closePath(); ctx.fill()
+        ctx.strokeStyle = 'rgba(20,24,22,0.55)'; ctx.lineWidth = 1.6
+        ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(S + 40, 4); ctx.stroke()
+        ctx.restore()
+      }
+      // pitting, broken shell, calcite veins
+      speckle(ctx, S, 15000, ['#4a504a', '#737a70', '#3a403c', '#878e84', '#565c54'], 0.1, 0.4, 3.0)
+      ctx.strokeStyle = 'rgba(214,222,212,0.24)'; ctx.lineWidth = 1.6
+      for (let i = 0; i < 12; i++) {
+        let x = Math.random() * S, y = Math.random() * S
+        ctx.beginPath(); ctx.moveTo(x, y)
+        for (let k = 0; k < 7; k++) { x += (Math.random() - 0.5) * 26; y += (Math.random() - 0.3) * 30; ctx.lineTo(x, y) }
+        ctx.stroke()
+      }
+      // mineral bloom / wet streaks running down the wall
+      for (let i = 0; i < 18; i++) {
+        const x = Math.random() * S, len = 60 + Math.random() * 190, y = Math.random() * S
+        const g = ctx.createLinearGradient(0, y, 0, y + len)
+        g.addColorStop(0, 'rgba(176,190,176,0.26)'); g.addColorStop(1, 'rgba(176,190,176,0)')
+        ctx.fillStyle = g; ctx.fillRect(x, y, 2 + Math.random() * 6, len)
+      }
+      dampBlotches(ctx, S, 10, 'rgba(20,30,26,1)', 0.42)
+      dampBlotches(ctx, S, 5, 'rgba(84,102,90,1)', 0.16)
+    }, { repeat: true }),
+    bump: canvasTex(256, (ctx, S) => {
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, S, S)
+      for (let y = 0; y < S; y += 12 + Math.random() * 16) {
+        ctx.fillStyle = Math.random() > 0.5 ? '#6a6a6a' : '#959595'
+        ctx.fillRect(0, y, S, 3 + Math.random() * 6)
+      }
+      speckle(ctx, S, 7000, ['#585858', '#a6a6a6', '#3c3c3c'], 0.25, 0.6, 2.8)
+    }, { srgb: false, repeat: true })
+  }
+  // The floor: wet silt and loose gravel, with the pale trodden strip of the
+  // 9th Road worn down the middle of it (the mesh tints that in by vertex).
+  const l8Silt = {
+    map: canvasTex(512, (ctx, S) => {
+      ctx.fillStyle = '#474a41'; ctx.fillRect(0, 0, S, S)
+      speckle(ctx, S, 16000, ['#343830', '#585c50', '#3e4238', '#686c5e', '#2f332b'], 0.12, 0.5, 3.2)
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * S, y = Math.random() * S, r = 1 + Math.random() * 5
+        ctx.fillStyle = `rgba(${70 + Math.random() * 30 | 0},${74 + Math.random() * 28 | 0},${66 + Math.random() * 24 | 0},0.55)`
+        ctx.beginPath(); ctx.ellipse(x, y, r, r * (0.55 + Math.random() * 0.5), Math.random() * 3, 0, 7); ctx.fill()
+        ctx.fillStyle = 'rgba(10,12,10,0.35)'
+        ctx.beginPath(); ctx.ellipse(x + r * 0.3, y + r * 0.35, r * 0.9, r * 0.5, 0, 0, 7); ctx.fill()
+      }
+      dampBlotches(ctx, S, 8, 'rgba(16,22,18,1)', 0.4)
+      dampBlotches(ctx, S, 4, 'rgba(96,110,96,1)', 0.14)
+    }, { repeat: true }),
+    bump: canvasTex(256, (ctx, S) => {
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, S, S)
+      speckle(ctx, S, 9000, ['#5a5a5a', '#b0b0b0', '#404040'], 0.3, 0.7, 4.5)
+    }, { srgb: false, repeat: true })
+  }
+
   return {
     l7Rock, l7Ceil, l7Room, l7Mote,
+    l8Rock, l8Silt,
     cropSprig, wildGrass, fieldSoil, fieldGrass, lakeWater, fieldSigns,
     wall, manila, red, carpetMap, carpetBump, carpetRough, ceilMap, ceilBump, wood, paper, stain, ripple,
     concrete, concreteFloorMap, concreteFloorBump, rust, crate, exitSign, dials, cloth,

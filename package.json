@@ -2,14 +2,15 @@
   "name": "backrooms-threejs",
   "version": "1.0.0",
   "private": true,
-  "description": "Playable WebGL 3D Backrooms — Level 0 'Threshold' prototype (Three.js)",
+  "description": "Playable WebGL 3D Backrooms \u2014 Level 0 'Threshold' prototype (Three.js)",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 5173",
     "smoke": "node scripts/smoke.mjs",
-    "check:l7": "node scripts/check-level7.mjs"
+    "check:l7": "node scripts/check-level7.mjs",
+    "check:l8": "node scripts/check-level8.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",

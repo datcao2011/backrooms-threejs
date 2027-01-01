@@ -114,6 +114,15 @@ if (new URLSearchParams(location.search).has('debugpos')) {
   window.__game = () => ({ x: controller.pos.x, z: controller.pos.z, yaw: controller.yaw, level: levelName, state: game.state })
   window.__tp = (x, z, yaw = controller.yaw) => { controller.pos.x = x; controller.pos.z = z; controller.yaw = yaw }
   window.__stats = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: renderer.info.programs.length })
+  // hand yourself an item (flashlight for a lighting check, notes to read them)
+  window.__give = (id, n = 1) => {
+    hotbar.add(id, n)
+    const i = hotbar.slots.findIndex((s) => s && s.id === id)
+    if (i >= 0) hotbar.select(i)
+    hotbar.refresh()
+    return hotbar.slots.filter(Boolean).map((s) => s.id + '×' + s.count)
+  }
+  window.__light = (on = true) => { game.flashlightOn = !!on; return game.flashlightOn }
 }
 const audio = new AudioEngine()
 audio.setMasterVolume(getSettings().volume)
@@ -209,11 +218,14 @@ function applyLevelMood(name) {
     amb.color.set(0x3a4c46); amb.intensity = 0.12
     overheadShadow.color.set(0xd4e6dc)
   } else if (name === 'level8') {
-    // cave systems: pitch-black stone, cold damp air, no sun at all
-    scene.background.set(0x0a0c0a)
-    scene.fog.color.set(0x101410); scene.fog.density = 0.05
-    hemi.color.set(0x8a9a8a); hemi.groundColor.set(0x0a0e0a); hemi.intensity = 0.012
-    amb.color.set(0x2a342a); amb.intensity = 0.006
+    // Cave Systems: no sun, no mains light. The fog is the rock going out of
+    // sight, and the only light in the level is the flashlight, the glowing
+    // bacteria in Hyperspace Lane, the fungi, the moss, the temple and the
+    // outpost fire. Keep the ambient ice-cold and barely there.
+    scene.background.set(0x070908)
+    scene.fog.color.set(0x0c110e); scene.fog.density = 0.042
+    hemi.color.set(0x7d9088); hemi.groundColor.set(0x080b09); hemi.intensity = 0.07
+    amb.color.set(0x27332e); amb.intensity = 0.035
     overheadShadow.color.set(0xcfe0d4)
   } else if (name === 'level5') {
     // warm 1930s hotel: amber ambient, soft golden fog, lamplight everywhere
@@ -1714,17 +1726,56 @@ function updateLevel69(dt, prox) {
 }
 
 // ============================ Level 8 rules (Cave Systems) ============================
+// The caves: the 9th Road is the only sane ground; everything off it costs.
+// `world.playerEffect.sanity` is the level's whole drain model (light, cold
+// water, the gas in New Movile, the Hive, the gravity pockets, the thing in
+// Handyland) and main passes sanityDrain 0 so the ordinary darkness rule does
+// not double up on it. Safe ground (the outpost fire, the temple hill) is
+// `world.inSafe`, so sanity comes back there.
+// Entropy: on Level 8 the effects of time run fast — batteries go quickly.
+const L8_ENTROPY = 1.8
+const L8_SIGNS = {
+  welcome: 'WELCOME TO THE 9TH ROAD. « M.E.G. OUTPOST — 8.7 MILES | 14 KM ». Help is ahead. Stay strong. — the paint glitters, faintly, in the dark.',
+  outpost: 'M.E.G. OUTPOST "HOLLOW NEST" — Harmouth Speleological Society camp. 9th Road: Level 9 is EAST. Water, batteries, a fire. Rest here.',
+  lane: 'HYPERSPACE LANE — follow the light guides. The stream is clean water. Drink.',
+  rottnest: 'ROTTNEST JUNGLE — holy ground of the Amor Incrementum. Do not harm the fungi. The temple hill is safe.',
+  movile: 'NEW MOVILE CAVE — do not linger. Hydrogen sulfide. Rotten eggs. Move through.',
+  handyland: 'HANDYLANDS — keep moving. Do not touch the stone hands. Something large walks here.',
+  breakdown: 'UNSTABLE ROOF — floating rock. Do not touch. Walk the middle of the road.',
+  hive: 'DO NOT ENTER — Veiled markings inside. Nest cavern. Report it at Hollow Nest.',
+  exit: 'LEVEL 9 — THE SUBURBS. You are nearly out. Keep walking.'
+}
 const LEVEL8_EVENTS = {
   note() { audio.paper() },
+  sign(ev) {
+    audio.paper()
+    toast(L8_SIGNS[ev.signId] || 'The paint has flaked off the plate.', 5000)
+  },
   tarNear() { audio.click(); toast('A pool of boiling tar. Hands reach out of it. Step back.', 3200); hurtSanity(1.5) },
-  spiders() { audio.click(); toast('Chittering in the dark. Something with too many legs.', 3000) }
+  rockFall() { audio.thump(0.9); toast('The boulder you brushed comes down like a dropped church. Do not touch the floating rock.', 4200); game.glitchSpike = 0.8; hurtSanity(3) },
+  gasWarn() { audio.breath(0.9); toast('The air burns. Rotten eggs and metal. New Movile is toxic — keep moving.', 4600) },
+  hive() { audio.skitter(1, 0); toast('THE HIVE. The floor is moving. Do not touch the nests — get back to the road.', 4600) },
+  gravity() { audio.whisper(); toast('The floor pulls sideways. This is not the road — gravity does not behave off it.', 4200) },
+  safe() { audio.drip(0.3, 0) },
+  stalker() { audio.sting(); game.glitchSpike = 0.9; toast('It was at the edge of your light. Now it is not — and you are sure it saw you.', 4200); hurtSanity(2.5) },
+  stalkerClose() { audio.scratch(); game.glitchSpike = 1.2; toast('Something large and human-shaped was a few paces away. It is not there now.', 4600); hurtSanity(5) }
 }
 function updateLevel8(dt, prox) {
   for (const ev of world.events.splice(0)) if (LEVEL8_EVENTS[ev.type]) LEVEL8_EVENTS[ev.type](ev)
   const fx = world.playerEffect
   hurtSanity(fx.sanity * dt)
-  if (prox > 0.4) setObjective('A stairwell cut into the rock. Walk through it — the suburbs are on the other side.')
-  else setObjective('Follow the tunnels east. The 9th Road markers count the way to the stairwell.')
+  // the caves drip, always, somewhere ahead or behind
+  game.l8Drip = (game.l8Drip === undefined ? 2 : game.l8Drip) - dt
+  if (game.l8Drip <= 0) { game.l8Drip = 2.4 + Math.random() * 8; audio.drip(0.35 + Math.random() * 0.3, Math.random() * 1.8 - 0.9) }
+  const st = world.near
+  if (prox > 0.4) setObjective('The rock turns to sand, the sand to gravel, the gravel to asphalt. Walk into the light — <b>Level 9</b>.')
+  else if (st.zone === 'hive') setObjective('THE HIVE — an arachnid colony around a Veiled glyph. Do not touch the nests. Get back to the 9th Road.')
+  else if (st.inSafe && st.zone === 'outpost') setObjective('Outpost <b>Hollow Nest</b> — the fire is safe. Water, a battery and the board are here. The road goes east.')
+  else if (st.inSafe) setObjective('The <b>Amor Incrementum</b> temple. Holy ground — nothing here will touch you. Do not harm the fungi.')
+  else if (st.zone === 'movile' && st.gas > 12) setObjective(`NEW MOVILE — the air is turning. <b>Keep moving.</b> ${Math.max(0, Math.ceil(30 - st.gas))} s of air you should trust.`)
+  else if (st.gravity > 0.06) setObjective('Gravity is not well on this side of the road. Get back to the markers.')
+  else if (st.wet) setObjective('You are in almond water up to the knee, and it is cold. Wade out to the 9th Road sign — this is where the Road starts.')
+  else setObjective(`Follow the <b>9th Road</b> markers east — nearest: <b>Marker #${st.markerNum}</b>. Level 9 is at the end of the road.`)
 }
 
 // ============================ Level 9 rules (The Suburbs) ============================
@@ -2143,6 +2194,8 @@ function step() {
       groundAt: world.groundAt || null,
       water
     })
+    // Level 8's gravity pockets tilt the camera (the floor pulls at a slant)
+    controller.tilt = levelName === 'level8' && world.playerEffect ? (world.playerEffect.tilt || 0) : 0
     if (controller.moving) game.distance += controller.speedNow * dt
     camera.getWorldDirection(camDir)
     // ---- stamina & sanity (PlayerStats) ----
@@ -2165,6 +2218,10 @@ function step() {
       else if (levelName === 'level10') toast('A BARN. Boards, beams, a hay loft, and daylight coming through the gaps in it. Nothing out here hunts you, but a barn is the only place on this level with a roof over your head — stand in it and the rain cannot get at you.', 5400)
       else if (levelName === 'level11') toast('A LIT LOBBY. Quiet, dry, and safe enough to catch your breath.', 4200)
       else if (levelName === 'level7') toast('THE ENTRANCE ROOM. The only dry floor on Level 7: a bookcase, a coffee table, one chair, a working fluorescent and a puddle no deeper than a puddle. Breathe here. The doorway in the floor is the sea.', 6000)
+      else if (levelName === 'level8') {
+        if (world.near && world.near.zone === 'outpost') toast('OUTPOST HOLLOW NEST — a fire, a roof of canvas, and M.E.G. people who got this far. Nothing follows you in here.', 5600)
+        else toast('THE TEMPLE — Amor Incrementum holy ground. Nothing here touches you. Do not harm the fungi.', 5200)
+      }
       else {
         setObjective('THE CORRIDORS — honest geometry. Safe, dark, and boring. Recover here.')
         audio.whisper()
@@ -2176,7 +2233,8 @@ function step() {
     const sanityDrain = flickerBlackout ? L1_FLICKER_DRAIN
       : SAFE_SANITY_LEVELS.has(levelName) ? 0
         : levelName === 'level7' ? 0 // the ocean is only a threat once your breath is gone
-          : null
+          : levelName === 'level8' ? 0 // Level 8 runs its own model: light, cold water, gas, the Hive, gravity
+            : null
     stats.update(dt, {
       sprinting: controller.sprinting, moving: controller.moving,
       crouching: controller.crouchAmount > 0.4, inManila: safeNow,
@@ -2359,7 +2417,8 @@ function step() {
   const holdingFlash = holdingFlashNow
   const lightOn = lightOnNow
   if (game.flashlightOn && holdingFlash) {
-    if (stats.drainBattery(dt)) {
+    // Level 8 entropy: batteries run down faster than they should down here
+    if (stats.drainBattery(dt * (levelName === 'level8' ? L8_ENTROPY : 1))) {
       game.flashlightOn = false
       toast('The flashlight dies. Somewhere behind a wall, something scratches.')
       audio.click()

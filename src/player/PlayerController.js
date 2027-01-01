@@ -43,6 +43,7 @@ export class PlayerController {
     this.onJump = null
     this.lastBobSign = 0
     this.roll = 0
+    this.tilt = 0              // Level 8 gravity pockets: a slant the camera leans into
     this.time = 0
     this.swaySeed = Math.random() * 100
   }
@@ -271,7 +272,7 @@ export class PlayerController {
       this.pos.z - bobX * Math.sin(this.yaw)
     )
     const targetRoll = Math.sin(this.bobPhase) * 0.006 * this.bobAmount + Math.sin(t * 0.6 + this.swaySeed) * 0.0015 +
-      (this.swimming ? Math.sin(this.swimStroke * 0.5) * 0.012 : 0)
+      (this.swimming ? Math.sin(this.swimStroke * 0.5) * 0.012 : 0) + (this.tilt || 0)
     this.roll += (targetRoll - this.roll) * Math.min(1, dt * 8)
     cam.rotation.order = 'YXZ'
     cam.rotation.y = this.yaw

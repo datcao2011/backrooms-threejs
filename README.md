@@ -482,39 +482,63 @@ run.
 - Unsafe. Unsecure. High Entity Count.
 
 A **sprawling network of underground caves** — cold, dark, and fraught with
-peril. Organic karst tunnels, jagged spikes, loose rock and stalactites.
-Level 8 is the last of the initial twelve whose environment is wholly
-enclosed. The **9th Road** is the only safe route through: M.E.G. markers
-line the tunnels from the entrance pool to the exit at Level 9, and the road
-runs through islands of stability where space and gravity behave.
+peril. Organic karst chambers and twisting phreatic tubes: no grid, no flat
+walls, no boxes. **The 9th Road is the only ground here that behaves** — the
+M.E.G. route marked every fifty metres with a plate, through the level's
+**islands of stability**, where space and gravity are what they should be.
+Off the road they are not: tunnels loop back on themselves, the floor pulls at
+a slant, and the dark gets into your head.
 
-- **Arrival.** You come down Level 7's slot canyon in the mountain and land
-  in a dark stone chamber. The fluorescent hum is gone; the air is cold and
-  damp. The 9th Road welcome marker is the only light-painted thing in the
-  room, and the rock around you is jagged and spiked like iron bars.
-- **The caves.** A chain of organic karst chambers cut into the rock — no
-  grid, no flat walls. Twisting tunnels and tight crawlways link huge
-  chambers: the **Hyperspace Lane** (narrow glowing tunnels with light
-  guides and a cold stream), **Rottnest Jungle** (giant bioluminescent
-  mushrooms under a doline light shaft), **New Movile Cave** (wet, dark,
-  spider nests), **Handyland** (stone hands, red moss, boiling tar pools),
-  and **The Hive** (swarming spiders). Walls are noise-displaced wet rock
-  with triplanar mapping; stalactites hang at odd angles and stalagmites rise
-  from the floor; floating rocks drift in the larger chambers; streams and
-  pools cut across the floor. The 9th Road markers stand about every 50 m.
-- **Hazards.** Boiling tar pools with hands of tar reach out if you step
-  close; spider nests stir the dark when you near them. Both warn you first.
-- **The way out.** The far east chamber holds a stairwell cut into the rock —
-  walking through it noclips into **Level 9** (the suburbs). Follow the
-  tunnels east; the 9th Road markers count the way.
-- **Supplies.** Notes `l8-arrival` and `l8-road`, Almond Water in Rottnest,
-  a battery in Handyland.
+- **Arrival.** You surface in the **entrance pool** — a lake of almond water,
+  cold enough to hurt — and wade out past a dead wanderer in an orange caving
+  suit (his pack is the first note in the level, and a battery). The M.E.G.
+  sign at the water's edge is the only thing painted here that glows:
+  *WELCOME TO THE 9TH ROAD — M.E.G. OUTPOST (8.7 MILES | 14 KM) — Help is
+  ahead! Stay strong.*
+- **The 9th Road.** A pale, trodden strip worn down the middle of the floor,
+  and a plate every ~50 m counting the way (**Marker #68 … #73**). The road
+  runs, west to east: the **arrival pool** → the low phreatic **tubes** →
+  **Hyperspace Lane** (walls of glowing bacteria, a clear stream, xenon
+  marbles at the bottom, and **light guides** that drift ahead of you) →
+  **Rottnest Jungle** (giant bioluminescent fungi, ceiling vents with death
+  rats in them, and the **Amor Incrementum temple** on its hill — walk up it,
+  it is holy ground and nothing there will touch you) → **New Movile Cave**
+  (hot, humid, reeking: the air turns **toxic** after ~16 s and the gas meter
+  in the objective counts down) → **Handyland** (a forest of **stone hands**
+  up to the size of oak trees, glowing blood-red with moss, under its own
+  rain and a faint aurora — and a large human-shaped thing at the edge of
+  your light that is only ever there when you are not looking straight at it)
+  → **Outpost “Hollow Nest”** and the Harmouth camp (tents, crates, a fire —
+  the **safe haven**: sanity recovers in its ring) → **the Breakdown** (the
+  roof came down; some of the boulders never landed — do not touch the
+  floating ones, they fall) → the **gate**, and the **mouth**, where the rock
+  turns to sand, the sand to gravel, the gravel to asphalt, and the light at
+  the end is **Level 9**.
+- **Off the road.** The **Loop** is a phreatic tube that leaves Rottnest
+  Jungle and comes back into it, and the gravity pockets (the Loop, the
+  Breakdown) tilt the camera and pull your sanity. **The Hive** hangs off
+  Handyland: an arachnid colony around a **Veiled glyph** — high sanity drain,
+  a warning sign before it, and a note worth reading at the edge. Do not go
+  in.
+- **Hazards.** Cold water: wading is slow and drains you. Gas in New Movile.
+  **Hands of Tar** pools (boiling black pools — a hand reaches if you come
+  close). Spider nests in the Hive. **Floating rock**: brush one and it comes
+  down like a dropped church. **The stalks of Handyland.** And the dark
+  itself: no flashlight, no sanity.
+- **Entropy.** Level 8 eats batteries: the flashlight drains **1.8× faster**
+  here, the way the wiki says time runs fast down these caves. Carry two.
+- **The way out.** East, along the markers, through the mouth: walking past
+  the exit line noclips into **Level 9** (the suburbs).
+- **Supplies.** Notes `l8-arrival`, `l8-road`, `l8-hive`, `l8-outpost`,
+  `l8-road-end`; Almond Water (arrival shore, Rottnest, Handyland, outpost);
+  batteries (the dead man's pack, the Hive, the outpost); an Energy Bar at
+  the outpost.
 - **Sound.** No mains hum worth the name — a low stone drone and a cold
-  rumble underfoot, with the drip of water echoing off the rock.
+  rumble underfoot; drips that come from everywhere, breath for the gas,
+  skittering for the Hive, a thump for falling rock, a sting for the stalker.
 
 Level 8 is reached from **Level 7** (the slot canyon in the mountain) and
 is also selectable from the title screen for a direct run.
-
 
 ### LEVEL 9 — “The Suburbs” · Survival Difficulty 5
 
