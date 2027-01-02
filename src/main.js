@@ -111,7 +111,7 @@ const spawnPos = new THREE.Vector3(0, 0, 0)
 const controller = new PlayerController(camera, spawnPos, 0)
 // headless-test hook: expose the live player transform with ?debugpos
 if (new URLSearchParams(location.search).has('debugpos')) {
-  window.__game = () => ({ x: controller.pos.x, z: controller.pos.z, yaw: controller.yaw, level: levelName, state: game.state })
+  window.__game = () => ({ x: controller.pos.x, z: controller.pos.z, yaw: controller.yaw, pitch: controller.pitch, level: levelName, state: game.state })
   window.__tp = (x, z, yaw = controller.yaw) => { controller.pos.x = x; controller.pos.z = z; controller.yaw = yaw }
   window.__stats = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: renderer.info.programs.length })
   // hand yourself an item (flashlight for a lighting check, notes to read them)
@@ -131,7 +131,7 @@ const stats = new PlayerStats()
 function applyLevelMood(name) {
   // Level 6 is the one truly lightless level: kill even the global image-based
   // ambience (warm PMREM strips) so zero lights really renders black.
-     scene.environmentIntensity = name === 'level6' ? 0 : name === 'level7' ? 0.22 : name === 'level8' ? 0.12 : 1
+     scene.environmentIntensity = name === 'level6' ? 0 : name === 'level7' ? 0.22 : name === 'level8' ? 0.12 : name === 'level12' ? 0.55 : 1
   // deep-dark moods: unlit stretches read near-black until the flashlight
   // sweeps them; pools of tube light carry the contrast
   if (name === 'level1') {
@@ -234,6 +234,15 @@ function applyLevelMood(name) {
     hemi.color.set(0xd8b878); hemi.groundColor.set(0x2a1c10); hemi.intensity = 0.05
     amb.color.set(0x6a4e28); amb.intensity = 0.03
     overheadShadow.color.set(0xffe0b0)
+  } else if (name === 'level12') {
+    // Matrix: a showroom nobody built, lit like an operating room. The fog
+    // out in the abyss is total white — anything past ~40 m simply isn't
+    // there anymore.
+    scene.background.set(0xeae8e4)
+    scene.fog.color.set(0xe9e7e3); scene.fog.density = 0.048
+    hemi.color.set(0xf6f4f0); hemi.groundColor.set(0xb9b7b2); hemi.intensity = 1.25
+    amb.color.set(0xe4e2dd); amb.intensity = 0.6
+    overheadShadow.color.set(0xf4f4ee)
   } else {
     scene.background.set(0x161006)
     scene.fog.color.set(0x241b0c); scene.fog.density = 0.05
@@ -248,7 +257,7 @@ function applyLevelMood(name) {
 // where each level's exit leads (null: nothing built past it yet)
 // Level 69 is a side level: it hangs off the unmarked door in Level 3, so
 // Level 3's own way on is still the elevator, and the road ends in nothing yet.
-const NEXT_LEVEL = { level0: 'level1', level1: 'level2', level2: 'level3', level3: 'level4', level4: 'level5', level5: 'level6', level6: 'level7', level7: 'level8', level8: 'level9', level9: 'level11', level10: 'level11', level11: null, level69: 'level11', level154: 'level1' }
+const NEXT_LEVEL = { level0: 'level1', level1: 'level2', level2: 'level3', level3: 'level4', level4: 'level5', level5: 'level6', level6: 'level7', level7: 'level8', level8: 'level9', level9: 'level11', level10: 'level11', level11: null, level69: 'level11', level154: 'level1', level12: null }
 const defaultObjective = () => LEVEL_COPY[levelName].objectiveAlt || LEVEL_COPY[levelName].objective
 
 function activateLevel(name) {
@@ -669,7 +678,16 @@ function useItem() {
   } else if (id === 'camcorder') {
     game.camcorderOn = !game.camcorderOn
     audio.click()
-    toast(game.camcorderOn ? 'Camcorder rolling. If something happens, at least it\'s on tape.' : 'Camcorder off.')
+    if (levelName === 'level12') {
+      // lore: footage of Level 12 never survives — it comes out white (or
+      // noise), the file name goes with it. uploads become an SMPTE test
+      // card with no colour in it.
+      game.arriveFade = 0.9
+      game.glitchSpike = 1
+      toast('The camcorder clicks over. The playback is already up: pure white, edge to edge — and the file has no name.', 4600)
+    } else {
+      toast(game.camcorderOn ? 'Camcorder rolling. If something happens, at least it\'s on tape.' : 'Camcorder off.')
+    }
   } else if (id === 'silence') {
     if (!world.pourSilence) { toast('Nothing on this level hunts by ear. Keep the lid on.'); return }
     if (!hotbar.consume('silence')) return
@@ -1982,6 +2000,14 @@ const LEVEL11_EVENTS = {
   exit() {
     audio.click()
     startNoclip(NEXT_LEVEL.level11, world.exitPush)
+  },
+  window() {
+    // the wiki: "several reports say a Window Entity within Level 11 can be
+    // used as a guideline to safely no-clip in" — this is that window
+    audio.click()
+    game.glitchSpike = Math.max(game.glitchSpike || 0, 0.3)
+    toast('A window that was not there a breath ago. Behind the glass: a white room, a table, a chair — lit like an operating room. The glass is cold.', 4600)
+    startNoclip('level12', { x: 0, z: 1 })
   }
 }
 function updateLevel11(dt, prox) {
@@ -1992,6 +2018,71 @@ function updateLevel11(dt, prox) {
   if (prox > 0.55) setObjective('The exit barricade is ahead across the avenue. Walk through or press [E].')
   else if (world.near.progress > 0.15) setObjective(`Avenue runs north. ${toGo} m to the next exit barricade.`)
   else setObjective(LEVEL_COPY.level11.objective)
+}
+
+// ============================ Level 12 rules (Matrix) ============================
+// "A small, brightly lit, white-painted room containing nothing more than a
+// table and a chair" — plus an adjacent locked door, a black hole under the
+// table, and an infinite white abyss of bland, beaten-up furniture. The wiki's
+// escape works like this (Cmdr. Harris, Provisional Team Matrix): sit on the
+// chair for ~15 minutes, get up, try the door (it is locked), take a nook
+// into the white, find one of the copycat doors, come back through it, then
+// wait exactly one hour and try the door again. 1 real second = 1 game minute.
+const LEVEL12_EVENTS = {
+  sit() {
+    once('l12sit', 'You settle into the chair. It is comfortable. That should worry you.', 3600)
+  },
+  stood() {},
+  sitDone() {
+    once('l12sitdone', 'Fifteen minutes in the chair. Somewhere, something noticed.', 3800)
+    game.glitchSpike = Math.max(game.glitchSpike || 0, 0.3)
+  },
+  doorLocked() {
+    audio.doorRattle()
+    once('l12locked', 'The door does not move. Of course it does not move.', 3200)
+  },
+  doorOpening() { audio.doorOpen(false) },
+  copied() {
+    // the copycat door "brings you back there if you walk through 'em" — land in
+    // the room's south-east corner, clear of the table and chair colliders, facing the table
+    controller.pos.set(1.9, 0, -1.55)
+    controller.velY = 0
+    controller.yaw = 2.256
+    controller.pitch = -0.06
+    game.arriveFade = 1.15
+    game.glitchSpike = Math.max(game.glitchSpike || 0, 0.35)
+    toast('The door shuts behind you. Warm room, white light, one table — you are back.', 4200)
+  },
+  missed() {
+    hurtSanity(2)
+    game.glitchSpike = Math.max(game.glitchSpike || 0, 0.25)
+    toast('An hour passes. Nothing happens. Whatever this place was waiting for, it lost interest.', 4600)
+  },
+  fog() {
+    hurtSanity(0.6)
+    once('l12fog', 'The memories feel… foggy. They were never that clear.', 3400)
+  },
+  doorOpen() {
+    audio.doorOpen(true)
+    // the wiki: the door "should lead to one of the early Levels" — only
+    // Levels 1, 4 and 10 are built, so the opening is one of those
+    const pool = ['level1', 'level4', 'level10']
+    const pick = pool[(Math.random() * pool.length) | 0]
+    toast('The door opens.', 2000)
+    startNoclip(pick, { x: 0, z: 1 })
+  }
+}
+function updateLevel12(dt, prox) {
+  for (const ev of world.events.splice(0)) if (LEVEL12_EVENTS[ev.type]) LEVEL12_EVENTS[ev.type](ev)
+  const fx = world.playerEffect
+  if (fx) hurtSanity(fx.sanity * dt)
+  const n = world.near
+  if (n.phase === 'open') setObjective('The door is open. Walk through it.')
+  else if (n.phase === 'wait') {
+    setObjective(`Back in the room. Wait for exactly one hour, then try the door. An hour from now — ${Math.floor(n.waitMin)} game-minutes have passed.`)
+  } else if (n.phase === 'outside') setObjective('The door is locked. Take one of the nooks into the white, and find one of the doors out there.')
+  else if (n.phase === 'door') setObjective('The chair has had its fifteen minutes. Get up and try the door.')
+  else setObjective(`Sit on the chair. ${Math.max(0, Math.ceil(15 - n.sitMin))} of 15 minutes to go…`)
 }
 
 // ============================ Level 154 rules (The Laser Game) ============================
@@ -2200,7 +2291,8 @@ function step() {
     camera.getWorldDirection(camDir)
     // ---- stamina & sanity (PlayerStats) ----
     const nearInfo = game.nearestInfo
-    const dark = !nearInfo || nearInfo.dist > 11 || nearInfo.fixture.value < 0.3
+    // Level 12 is a brightly lit white room with no fixtures to probe: it is never dark.
+    const dark = levelName === 'level12' ? false : (!nearInfo || nearInfo.dist > 11 || nearInfo.fixture.value < 0.3)
     const safeNow = (world.inSafe || world.inManila)(controller.pos.x, controller.pos.z)
     if (levelName === 'level0') {
       if (safeNow && !game.manilaFound) {
@@ -2234,7 +2326,8 @@ function step() {
       : SAFE_SANITY_LEVELS.has(levelName) ? 0
         : levelName === 'level7' ? 0 // the ocean is only a threat once your breath is gone
           : levelName === 'level8' ? 0 // Level 8 runs its own model: light, cold water, gas, the Hive, gravity
-            : null
+            : levelName === 'level12' ? 0.08 // Matrix: a white room, no darkness — just a slow leak (the fog events hurt more)
+              : null
     stats.update(dt, {
       sprinting: controller.sprinting, moving: controller.moving,
       crouching: controller.crouchAmount > 0.4, inManila: safeNow,
@@ -2303,6 +2396,7 @@ function step() {
     else if (levelName === 'level9') updateLevel9(dt, prox)
     else if (levelName === 'level10') updateLevel10(dt, prox)
     else if (levelName === 'level11') updateLevel11(dt, prox)
+    else if (levelName === 'level12') updateLevel12(dt, prox)
     else if (levelName === 'level69') updateLevel69(dt, prox)
     else if (levelName === 'level154') updateLevel154(dt, prox)
     else {

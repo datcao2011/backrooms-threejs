@@ -761,7 +761,62 @@ when nobody is looking.
 Level 11 is reached from **Level 9** (the LEVEL 11 gantry over any suburb
 street), from **Level 10** (the LEVEL 11 board at the end of the dirt track),
 or from **Level 69** (the end of the service tunnel), and is selectable from
-the title screen for a direct run.
+the title screen for a direct run. An ornate white **Window** stands on the
+sidewalk ahead of the arrival — the wiki's Window entity — and staring into
+it no-clips you to **Level 12**.
+
+### LEVEL 12 — “Matrix” · Survival Difficulty 0
+
+- Safe. Secure. No Hostile Entities.
+
+> “There is a hole under the table of a small white room, and the table won't move.”
+
+A small, brightly lit, white-painted room containing nothing more than a
+**table and a chair** — and an adjacent **locked door**. Many wanderers
+report entering and successfully escaping; the exact method is unknown, and
+survivors rarely remember it. No Entity has ever been sighted here in the
+M.E.G. database.
+
+- **Self-censoring.** Any attempt to record Level 12 — a photograph, a
+  camcorder, a file uploaded elsewhere — yields a **white image**, a mass of
+  noise, or a standard SMPTE testing screen with no colour. Filenames and
+  metadata vanish too. In-game, rolling the camcorder in this level does
+  exactly that: one white flash, one line of static, nothing saved.
+- **Two nooks lead out** — one in the west wall, one in the east — into an
+  **infinite white abyss**. The place messes with heads: memories get foggy
+  (not permanently). Things **break down** the further from the table you
+  go, and random objects and furniture lie scattered out there — the blandest
+  junk imaginable, lamps and chairs and tables and drawers, some halfway
+  through the floor. An aggressive fog swallows anything past ~35 m.
+- **The hole under the table.** In the main area there is a hole under the
+  table. It is inaccessible. The table will not move. It will never move.
+- **Copycat doors.** Similar doors to the main-area door exist out in the
+  abyss — and walking through any of them **brings you back to the main
+  room**. That is the whole trick, and it is the part nobody remembers:
+  1. **Sit on the original, main room chair** — and remain there for an
+     average of **fifteen minutes** (game time here runs fast: 1 real
+     second = 1 game minute, so ~15 real seconds of sitting).
+  2. **Get up, walk to the door, and try to open it.** It is locked. Try
+     anyway. (Do this even if you already know it is locked.)
+  3. **Return to the center of the room** and find one of the **nooks**
+     that leads into the white open area.
+  4. Find one of the **copycat doors** out there. Open and enter it. As
+     usual, you will end up **back in the main room**.
+  5. **Wait for exactly one hour, no more, no less**, and try the door
+     again. **If it doesn't open, repeat the steps.** Try to turn the
+     handle as close to the one-hour mark as possible (±5 game-minutes).
+  6. If the door opens, it leads to **one of the early Levels** — Level 1,
+     Level 4 or Level 10 in this build (the full wiki list also includes
+     Levels 19, 23, 25, 34 and 287, none of which are built yet).
+- **A clock on the wall** beside the door races 60× — one full hour there
+  per real minute — and your captured footage will never show a thing.
+- **Entrance:** Level 12 is selectable from the title screen, and a
+  freestanding **Window Entity** standing on the arrival avenue of **Level
+  11** (the wiki: “several reports say a Window Entity within Level 11 can
+  be used as a guideline to safely no-clip in”) is how you stumble in from
+  the city. Staring into the window no-clips you here.
+- **Sanity:** Level 12 is not a safe floor in this build — the fog and the
+  memory leaks take their toll. Bring Almond Water.
 
 ### LEVEL 69 — “The Road Trip of Affliction” · Survival Difficulty Unknown
 
@@ -1066,6 +1121,8 @@ src/
       buildLevel69.js         Level 69 meshes: road/walls/cars in the fog, hazard lights, the Beings From Above, tunnel
       level154.js             Level 154 gen: black corridor maze + five symbol-doored laser rooms
       buildLevel154.js        Level 154 meshes: stone halls, colored bulbs, laser rooms + the Laser Game logic
+      level12.js              Level 12 gen: the white room (6.2×4.6 m), one door, two nooks, a 150 m-seeded infinite white abyss, six copycat doors, seeded bland furniture
+      buildLevel12.js         Level 12 meshes: table/chair/hole-under-table, white abyss fog, six copycat doors (each teleports you back to the room), fast wall clock, the ritual state machine (sit 15 min → try door → enter a copycat door → wait 1 hour → open)
     entities/
       Clump.js                instanced limbs with two-bone IK, hunts by sound
     props/

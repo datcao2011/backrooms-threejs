@@ -1664,9 +1664,127 @@ export function makeTextures() {
     }, { srgb: false, repeat: true })
   }
 
+  // Level 12 — near-white painted plaster, washed-out floorboards, ceiling
+  // tiles and the blown-out void floor of the abyss. Two accents only: black
+  // (the hole, the door crack grime) and dull brass (the lever handles).
+  const l12Wall = {
+    map: canvasTex(512, (ctx, S) => {
+      ctx.fillStyle = '#f2f1ee'; ctx.fillRect(0, 0, S, S)
+      // plaster mottling — very soft cool/warm passes
+      for (let i = 0; i < 26; i++) {
+        const x = Math.random() * S, y = Math.random() * S, r = 40 + Math.random() * 130
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+        const warm = Math.random() > 0.5
+        g.addColorStop(0, warm ? 'rgba(226,222,214,0.5)' : 'rgba(214,216,220,0.5)')
+        g.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = g; ctx.fillRect(0, 0, S, S)
+      }
+      // roller bands from repainting
+      for (let i = 0; i < 14; i++) {
+        const y = Math.random() * S, h = 8 + Math.random() * 26
+        ctx.fillStyle = 'rgba(232,230,226,0.35)'; ctx.fillRect(0, y, S, h)
+      }
+      speckle(ctx, S, 5200, ['#e6e4e0', '#faf9f7', '#dcdad6', '#efede9'], 0.1, 0.28, 2.2)
+      // faint grime ghost along the skirting line (bottom of the tile)
+      const g = ctx.createLinearGradient(0, S, 0, S - 46)
+      g.addColorStop(0, 'rgba(60,58,54,0.32)'); g.addColorStop(1, 'rgba(60,58,54,0)')
+      ctx.fillStyle = g; ctx.fillRect(0, S - 46, S, 46)
+    }, { repeat: true }),
+    bump: canvasTex(256, (ctx, S) => {
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, S, S)
+      speckle(ctx, S, 6000, ['#6e6e6e', '#939393', '#5f5f5f'], 0.22, 0.5, 2.6)
+      for (let i = 0; i < 30; i++) {
+        const x = Math.random() * S, y = Math.random() * S, r = 3 + Math.random() * 9
+        ctx.fillStyle = '#6a6a6a'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, 7); ctx.fill()
+      }
+    }, { srgb: false, repeat: true })
+  }
+  const l12Floor = {
+    map: canvasTex(512, (ctx, S) => {
+      ctx.fillStyle = '#e8e5de'; ctx.fillRect(0, 0, S, S)
+      const plank = S / 6
+      for (let p = 0; p < 6; p++) {
+        const y = p * plank
+        ctx.fillStyle = ['#e8e5de', '#dedbd3', '#efede7', '#d5d2ca'][p % 4]
+        ctx.fillRect(0, y, S, plank)
+        // plank grain
+        for (let i = 0; i < 26; i++) {
+          const gy = y + Math.random() * plank
+          ctx.strokeStyle = `rgba(120,116,108,${0.08 + Math.random() * 0.14})`
+          ctx.lineWidth = 0.8 + Math.random() * 1.4
+          ctx.beginPath(); ctx.moveTo(0, gy)
+          for (let x = 0; x <= S; x += 32) ctx.lineTo(x, gy + Math.sin(x * 0.02 + p * 9 + i) * 2.2)
+          ctx.stroke()
+        }
+        // board butt joints
+        const jx = Math.random() * S
+        ctx.fillStyle = 'rgba(70,68,62,0.5)'; ctx.fillRect(jx, y, 2.4, plank)
+        ctx.fillStyle = 'rgba(70,68,62,0.34)'; ctx.fillRect(0, y, S, 1.6)
+      }
+      // white paint wear
+      speckle(ctx, S, 4200, ['#cfccc4', '#f4f2ee', '#bfbcb4'], 0.09, 0.3, 2.0)
+    }, { repeat: true }),
+    bump: canvasTex(256, (ctx, S) => {
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, S, S)
+      const plank = S / 6
+      for (let p = 0; p < 6; p++) {
+        ctx.fillStyle = p % 2 ? '#767676' : '#8a8a8a'; ctx.fillRect(0, p * plank, S, plank)
+        ctx.fillStyle = '#565656'; ctx.fillRect(0, p * plank, S, 1.5)
+      }
+      speckle(ctx, S, 3500, ['#686868', '#a0a0a0'], 0.3, 0.6, 2.4)
+    }, { srgb: false, repeat: true })
+  }
+  const l12Ceil = {
+    map: canvasTex(512, (ctx, S) => {
+      ctx.fillStyle = '#f6f6f4'; ctx.fillRect(0, 0, S, S)
+      // acoustic ceiling tiles in a 2 × 2 grid per tile
+      const half = S / 2
+      for (const [tx, ty] of [[0, 0], [half, 0], [0, half], [half, half]]) {
+        ctx.fillStyle = '#f6f6f4'; ctx.fillRect(tx, ty, half, half)
+        for (let i = 0; i < 420; i++) {
+          const x = tx + Math.random() * half, y = ty + Math.random() * half
+          ctx.fillStyle = `rgba(190,190,188,${0.25 + Math.random() * 0.3})`
+          ctx.fillRect(x, y, 1.6, 1.6)
+        }
+        ctx.strokeStyle = 'rgba(140,140,138,0.65)'; ctx.lineWidth = 2.2
+        ctx.strokeRect(tx + 1, ty + 1, half - 2, half - 2)
+      }
+      speckle(ctx, S, 1500, ['#e2e2e0', '#ffffff'], 0.08, 0.2, 1.6)
+    }, { repeat: true }),
+    bump: canvasTex(256, (ctx, S) => {
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, S, S)
+      for (let i = 0; i < 2600; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? '#6f6f6f' : '#909090'
+        ctx.fillRect(Math.random() * S, Math.random() * S, 2, 2)
+      }
+      const half = S / 2
+      ctx.strokeStyle = '#4f4f4f'; ctx.lineWidth = 3
+      ctx.strokeRect(0, 0, half, half); ctx.strokeRect(half, 0, half, half)
+      ctx.strokeRect(0, half, half, half); ctx.strokeRect(half, half, half, half)
+    }, { srgb: false, repeat: true })
+  }
+  const l12Abyss = {
+    map: canvasTex(512, (ctx, S) => {
+      ctx.fillStyle = '#eceae6'; ctx.fillRect(0, 0, S, S)
+      for (let i = 0; i < 20; i++) {
+        const x = Math.random() * S, y = Math.random() * S, r = 60 + Math.random() * 150
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+        g.addColorStop(0, Math.random() > 0.5 ? 'rgba(226,224,219,0.45)' : 'rgba(248,247,244,0.45)')
+        g.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = g; ctx.fillRect(0, 0, S, S)
+      }
+      speckle(ctx, S, 6000, ['#dedbd6', '#f4f2ef', '#d2cfc9'], 0.09, 0.26, 2.4)
+    }, { repeat: true }),
+    bump: canvasTex(256, (ctx, S) => {
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, S, S)
+      speckle(ctx, S, 5000, ['#707070', '#8f8f8f'], 0.2, 0.45, 2.6)
+    }, { srgb: false, repeat: true })
+  }
+
   return {
     l7Rock, l7Ceil, l7Room, l7Mote,
     l8Rock, l8Silt,
+    l12Wall, l12Floor, l12Ceil, l12Abyss,
     cropSprig, wildGrass, fieldSoil, fieldGrass, lakeWater, fieldSigns,
     wall, manila, red, carpetMap, carpetBump, carpetRough, ceilMap, ceilBump, wood, paper, stain, ripple,
     concrete, concreteFloorMap, concreteFloorBump, rust, crate, exitSign, dials, cloth,

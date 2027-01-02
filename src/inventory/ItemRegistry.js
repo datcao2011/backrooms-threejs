@@ -779,6 +779,20 @@ Sat in a lobby for a while. The desk chair spins. I spun it. That was the whole 
 If you find this: the avenues north have barricades on them every so often, and the markings past them are not spray paint. That is all I know. The city is not empty. It is unattended. There is a difference and I have stopped trying to explain it to anyone."`
   }
 ,
+  'l12-matrix': {
+    title: 'NOTE — on the table, Level 12',
+    body: `Expedition log — Cmdr. Harris, Provisional Team Matrix, final entry:
+
+"It's no longer a room, it's an infinite white abyss. Everything breaks down the further you go from the table and the chair. Random things, the blandest shit you can imagine — lamps, chairs, tables, drawers. Some of them are halfway through the floor.
+
+There is a hole under the table. It's inaccessible. The table won't move.
+
+And the doors out there — they look just like the one in here. They bring you back to this room if you walk through 'em.
+
+It looks like the way out starts with the chair. Sit in it a while. Get up. Try the door. Come back through one of the others. Wait.
+
+We've only been here an hour and my memory is already Swiss cheese. Write it down before you forget."`
+  },
   'l6-arrival': {
     title: 'NOTE — taped to the wall outside the entrance',
     body: `Welcome to Level 6. There are no entities here. That is not the same as safe.

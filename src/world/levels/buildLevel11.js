@@ -967,6 +967,10 @@ export function buildLevel11(level) {
         world.events.push({ type: 'exit', id: u.id })
         return true
       }
+      if (u.kind === 'window') {
+        world.events.push({ type: 'window' })
+        return true
+      }
       return false
     },
     takePickup(p) {
@@ -1005,12 +1009,18 @@ export function buildLevel11(level) {
     })
   }
 
+  // Freestanding static props (the Level-12 "Window" lore entity): they live
+  // outside the tile system, so rebuildLists re-appends them every rebuild.
+  const staticUses = [], staticColliders = []
+
   function rebuildLists() {
     world.colliders.length = 0
     world.platforms.length = 0
     world.uses.length = 0
     world.pickups.length = 0
     world.interactionRoots.length = 0
+    for (const c of staticColliders) world.colliders.push(c)
+    for (const u of staticUses) { world.uses.push(u); world.interactionRoots.push(u) }
     for (const t of nearTiles.values()) {
       for (const c of t.colliders) world.colliders.push(c)
       for (const p of t.platforms) world.platforms.push(p)
@@ -1110,9 +1120,88 @@ export function buildLevel11(level) {
     }
   }
 
+  // ── The "Window" lore entity (Level 12) ─────────────────────────────
+  // The wiki: "several reports say a Window Entity within Level 11 can be
+  // used as a guideline to safely no-clip in." An ornate white sash window
+  // standing alone on the avenue — behind the glass, a white room. Staring
+  // into it no-clips you to Level 12. Everything here is static: it is kept
+  // out of the tile system and re-appended by rebuildLists().
+  {
+    const F = level.arrival
+    const fwdx = -Math.sin(F.yaw), fwdz = -Math.cos(F.yaw)
+    const wx = F.x + fwdx * 8 + 2.1, wz = F.z + fwdz * 8
+    const g = new THREE.Group()
+    g.position.set(wx, 0, wz)
+    g.rotation.y = F.yaw // local +z (the glass front) points back down the avenue toward the arrival
+    // canvas: the white room seen through the glass — a table and a chair
+    const cnv = document.createElement('canvas')
+    cnv.width = 256; cnv.height = 352
+    const c2 = cnv.getContext('2d')
+    const grad = c2.createRadialGradient(128, 150, 20, 128, 150, 235)
+    grad.addColorStop(0, '#ffffff')
+    grad.addColorStop(0.55, '#f3f1ec')
+    grad.addColorStop(1, '#e9e7e3')
+    c2.fillStyle = grad; c2.fillRect(0, 0, 256, 352)
+    c2.fillStyle = '#dedbd5'; c2.fillRect(0, 232, 256, 120) // floor
+    // table silhouette
+    c2.fillStyle = '#141518'
+    c2.fillRect(68, 210, 122, 11)
+    c2.fillRect(78, 221, 8, 66); c2.fillRect(170, 221, 8, 66)
+    // chair silhouette
+    c2.fillRect(110, 172, 36, 13)   // seat
+    c2.fillRect(110, 126, 8, 52)    // back
+    c2.fillRect(114, 185, 6, 42); c2.fillRect(140, 185, 6, 42) // legs
+    const winTex = new THREE.CanvasTexture(cnv)
+    winTex.colorSpace = THREE.SRGBColorSpace
+    mats.disposables.push(winTex)
+    const glassMat = new THREE.MeshBasicMaterial({ map: winTex, fog: false })
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xf2f0ec, roughness: 0.6, metalness: 0.02 })
+    const brass = new THREE.MeshStandardMaterial({ color: 0x8f7a3c, roughness: 0.35, metalness: 0.85 })
+    sharedMats.add(glassMat); sharedMats.add(frameMat); sharedMats.add(brass)
+    const addBox = (w, h, d, x, y, z, mat) => {
+      const geo = new THREE.BoxGeometry(w, h, d)
+      sharedGeos.add(geo)
+      const m = new THREE.Mesh(geo, mat)
+      m.position.set(x, y, z)
+      m.castShadow = true
+      g.add(m)
+      return m
+    }
+    addBox(0.18, 2.5, 0.14, -0.78, 1.25, 0, frameMat)
+    addBox(0.18, 2.5, 0.14, 0.78, 1.25, 0, frameMat)
+    addBox(1.74, 0.2, 0.16, 0, 2.45, 0, frameMat)   // header
+    addBox(1.3, 0.16, 0.15, 0, 2.6, 0, frameMat)    // pediment
+    addBox(1.84, 0.14, 0.3, 0, 0.07, 0.02, frameMat) // sill
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd6d4ce, roughness: 0.85 })
+    sharedMats.add(stoneMat)
+    addBox(1.9, 0.2, 0.44, 0, -0.01, 0, stoneMat) // stone foot
+    addBox(1.38, 0.07, 0.05, 0, 1.5, 0.05, frameMat)  // sash rail
+    addBox(1.38, 0.07, 0.05, 0, 0.82, 0.05, frameMat) // sash rail
+    addBox(0.07, 2.0, 0.05, 0, 1.16, 0.05, frameMat)  // center muntin
+    const glassGeo = new THREE.PlaneGeometry(1.34, 2.24)
+    sharedGeos.add(glassGeo)
+    const glass = new THREE.Mesh(glassGeo, glassMat)
+    glass.position.set(0, 1.16, 0.015)
+    g.add(glass)
+    const hgeo = new THREE.BoxGeometry(0.04, 0.15, 0.03)
+    sharedGeos.add(hgeo)
+    const handle = new THREE.Mesh(hgeo, brass)
+    handle.position.set(0.52, 1.12, 0.08)
+    g.add(handle)
+    group.add(g)
+    const um = new THREE.Mesh(shared.useBox, shared.useMat)
+    um.scale.set(1.6, 2.5, 0.7)
+    um.position.set(wx, 1.25, wz)
+    um.userData.use = { kind: 'window', prompt: '<b>Stare</b> into the window', range: 3.4 }
+    group.add(um)
+    staticUses.push(um)
+    staticColliders.push({ minX: wx - 1.0, maxX: wx + 1.0, minZ: wz - 0.35, maxZ: wz + 0.35 })
+  }
+
   // Initial synchronous build around arrival
   plan(level.arrival.x, level.arrival.z, true)
   updateLamps(level.arrival.x, level.arrival.z)
+  rebuildLists() // re-append the static window now the tiles are in
 
   world.update = function (dt, t = 0, px = level.arrival.x, pz = level.arrival.z) {
     plan(px, pz, false)

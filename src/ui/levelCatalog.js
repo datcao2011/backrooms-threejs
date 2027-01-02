@@ -18,7 +18,8 @@
 //   · Per-level page (and therefore its class) is in each entry's `wiki` field.
 //   · Level 0 / 1 / 4 / 10 → sd-class-1, Level 2 → sd-class-3,
 //     Level 5 → sd-class-2, Level 9 / 154 → sd-class-5, Level 3 → sd-class-4,
-//     Level 69 → SD "unknown" (the page ships no class at all).
+//     Level 69 → SD "unknown" (the page ships no class at all),
+//     Level 12 → sd-class-0 (the page prints SURVIVAL DIFFICULTY: 0).
 // Everything matches that wiki except Level 3, which the repo has shown as
 // class 5 since the level landed (the wiki's current page tags it 4). The
 // repo value is kept on purpose — it is the one players already see — and the
@@ -31,6 +32,7 @@
 // `--class-color`, so the badge, the filter chip, the row stripe and the
 // dossier all share one colour per class.
 export const CLASS_META = {
+  0: { label: 'CLASS 0', color: '#8ad0ff' },
   1: { label: 'CLASS 1', color: '#9be15d' },
   2: { label: 'CLASS 2', color: '#e7d264' },
   3: { label: 'CLASS 3', color: '#f0a24b' },
@@ -40,7 +42,7 @@ export const CLASS_META = {
 }
 
 // Filter chips run safest → worst, UNKNOWN last. `'all'` is the default.
-export const CLASS_FILTERS = ['all', '1', '2', '3', '4', '5', 'unknown']
+export const CLASS_FILTERS = ['all', '0', '1', '2', '3', '4', '5', 'unknown']
 
 export const CLASS_SOURCE = {
   label: 'BACKROOMS WIKIDOT — SD CLASS GUIDE',
@@ -247,6 +249,22 @@ export const LEVEL_CATALOG = [
     collapse: 'You come to on a cool concrete sidewalk beside a parked car that was not there a moment ago. The city has not noticed you.',
     rating: ['Safe.', 'Unsecure.', 'Low Entity Count.'],
     wiki: 'https://backrooms-wiki.wikidot.com/level-11'
+  },
+  {
+    id: 'level12',
+    num: 12,
+    name: 'Matrix',
+    cls: 0,
+    summary: 'A white room, a table, a chair, a locked door. The escape method you will forget.',
+    aliases: ['matrix', 'white', 'table', 'chair', 'hole', 'window'],
+    quote: 'An infinite white abyss, containing a hole under the table of a small white room, a locked door, and furniture you would call the blandest shit you have ever seen. The escape: sit on the chair 15 minutes, try the door, walk the white, come back, wait an hour, try again. Then forget all of it.',
+    objective: '<b>Sit</b> on the chair until the room has forgotten you. <b>Try the door</b>. It is locked. Walk out into the <b>white</b>, find a door out there, and it will bring you back. Then wait <b>one hour</b> and try again. [E] interacts.',
+    hudObjective: 'Sit on the chair for 15 minutes. Try the door. Find a door in the white. Wait one hour. Try the door again.',
+    hudObjectiveAlt: 'The memories feel foggy. The table will not move. The doors out there all bring you back.',
+    toast: 'Level 12 — Matrix. A white room with a table and a chair, and beyond its nooks an infinite white abyss. Sit, try the door, wait. You will not remember how you got out.',
+    collapse: 'You come to in the white room, seated in the chair, a clock ticking too fast. You do not remember sitting down. You do not remember the way out.',
+    rating: ['Safe.', 'Secure.', 'No Hostile Entities.'],
+    wiki: 'https://backrooms-wiki.wikidot.com/level-12'
   },
   {
     id: 'level69',

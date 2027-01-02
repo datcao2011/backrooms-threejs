@@ -26,6 +26,8 @@ import { generateLevel10 } from './levels/level10.js'
 import { buildLevel10 } from './levels/buildLevel10.js'
 import { generateLevel11 } from './levels/level11.js'
 import { buildLevel11 } from './levels/buildLevel11.js'
+import { generateLevel12 } from './levels/level12.js'
+import { buildLevel12 } from './levels/buildLevel12.js'
 
 // Owns level data + built worlds. Levels plug in here:
 //   levelN: { generate, build, offset }
@@ -45,7 +47,8 @@ const REGISTRY = {
   level9: { generate: generateLevel9, build: buildLevel9, offset: 9009 },
   level10: { generate: generateLevel10, build: buildLevel10, offset: 10010 },
   level11: { generate: generateLevel11, build: buildLevel11, offset: 11011 },
-  level154: { generate: generateLevel154, build: buildLevel154, offset: 154154 }
+  level154: { generate: generateLevel154, build: buildLevel154, offset: 154154 },
+  level12: { generate: generateLevel12, build: buildLevel12, offset: 12012 }
 }
 
 // world.dispose() frees what the builder tracked (cloned textures included);
